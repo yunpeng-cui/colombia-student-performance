@@ -18,7 +18,7 @@
 			</select>
 		</label>
 	{/each}
-	<button type="button" onclick={onreset}>Reset all</button>
+	<button type="button" onclick={onreset}>Reset</button>
 </div>
 
 <style>

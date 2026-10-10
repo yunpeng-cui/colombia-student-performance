@@ -1,100 +1,80 @@
 <script>
-	import { DIR_LABEL, DIR_ICON, fmtPct, fmtInt } from '#lib/transitions.js';
+	import { DIR_ICON, fmtPct, fmtInt } from '#lib/transitions.js';
 
 	/**
-	 * Three tiles: share that moved up, stayed, moved down. Clicking a tile selects that
-	 * direction in every view (LINKING: highlight, nothing removed).
-	 * @type {{ summary: { dir: 'up'|'same'|'down', n: number, share: number }[], total: number, activeDir?: string | null, onselect?: (dir: 'up'|'same'|'down') => void, onhover?: (dir: 'up'|'same'|'down' | null) => void }}
+	 * Up / same / down shares. Doubles as the color legend. Click to select a direction
+	 * in every view (LINKING: highlight, nothing removed).
+	 * @type {{ summary: { dir: 'up'|'same'|'down', n: number, share: number }[], activeDir?: string | null, onselect?: (dir: 'up'|'same'|'down') => void, onhover?: (dir: 'up'|'same'|'down' | null) => void }}
 	 */
-	let { summary, total, activeDir = null, onselect = () => {}, onhover = () => {} } = $props();
+	let { summary, activeDir = null, onselect = () => {}, onhover = () => {} } = $props();
+	const WORD = { up: 'up', same: 'same', down: 'down' };
 </script>
 
-<div class="tiles">
+<div class="chips">
 	{#each summary as s (s.dir)}
 		<button
 			type="button"
-			class="tile {s.dir}"
-			class:active={activeDir === s.dir}
+			class="chip {s.dir}"
 			class:dim={activeDir && activeDir !== s.dir}
 			aria-pressed={activeDir === s.dir}
+			title="{fmtInt(s.n)} students"
 			onclick={() => onselect(s.dir)}
 			onmouseenter={() => onhover(s.dir)}
 			onmouseleave={() => onhover(null)}
 		>
-			<span class="label"><span class="icon">{DIR_ICON[s.dir]}</span> {DIR_LABEL[s.dir]} a quartile</span>
+			<span class="icon">{DIR_ICON[s.dir]}</span>
 			<span class="value">{fmtPct(s.share)}</span>
-			<span class="n">{fmtInt(s.n)} students</span>
+			<span class="word">{WORD[s.dir]}</span>
 		</button>
 	{/each}
-	<div class="tile total">
-		<span class="label">Students in view</span>
-		<span class="value">{fmtInt(total)}</span>
-		<span class="n">of 12,411</span>
-	</div>
 </div>
 
 <style>
-	.tiles {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 10px;
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
-	@media (max-width: 640px) {
-		.tiles {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	.tile {
-		display: grid;
-		gap: 2px;
-		text-align: left;
+	.chip {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 6px;
 		font: inherit;
 		color: var(--text);
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-left: 4px solid var(--c, var(--border));
+		background: none;
+		border: 1px solid transparent;
 		border-radius: 8px;
-		padding: 10px 12px;
+		padding: 2px 10px;
+		cursor: pointer;
 		transition: opacity 120ms;
 	}
-	button.tile {
-		cursor: pointer;
+	.chip:hover,
+	.chip[aria-pressed='true'] {
+		border-color: var(--c);
 	}
-	button.tile:hover {
-		background: var(--surface-2);
-	}
-	.tile.up {
+	.chip.up {
 		--c: var(--up);
 	}
-	.tile.down {
+	.chip.down {
 		--c: var(--down);
 	}
-	.tile.same {
+	.chip.same {
 		--c: var(--same);
 	}
-	.tile.active {
-		outline: 2px solid var(--c);
-		outline-offset: 1px;
-	}
-	.tile.dim {
-		opacity: 0.5;
-	}
-	.label {
-		font-size: 0.8rem;
-		color: var(--text-2);
+	.chip.dim {
+		opacity: 0.4;
 	}
 	.icon {
 		color: var(--c);
+		font-size: 1rem;
 	}
 	.value {
-		font-size: 1.7rem;
+		font-size: 1.6rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
-		line-height: 1.15;
 	}
-	.n {
-		font-size: 0.78rem;
-		color: var(--text-3);
-		font-variant-numeric: tabular-nums;
+	.word {
+		font-size: 0.85rem;
+		color: var(--text-2);
 	}
 </style>

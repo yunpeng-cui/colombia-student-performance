@@ -1,5 +1,5 @@
 <script>
-	import { QUARTILES, DIR_ICON, DIR_LABEL, matches, fmtPct, fmtInt } from '#lib/transitions.js';
+	import { QUARTILES, DIR_ICON, matches, fmtPct, fmtInt } from '#lib/transitions.js';
 
 	/**
 	 * Quartile transition belt (alluvial). Left bars: SABER 11 quartiles. Right bars: SABER PRO
@@ -14,13 +14,13 @@
 	 */
 	let { cells, fromTotals, toTotals, total, active = null, onhover = () => {}, onselect = () => {} } = $props();
 
-	const width = 520;
-	const height = 462;
-	const margin = { top: 60, bottom: 14 };
+	const width = 440;
+	const height = 420;
+	const margin = { top: 52, bottom: 4 };
 	const nodeW = 16;
 	const pad = 14;
-	const xL = 118;
-	const xR = width - 118 - nodeW;
+	const xL = 40;
+	const xR = width - 40 - nodeW;
 
 	let k = $derived(total ? (height - margin.top - margin.bottom - 3 * pad) / total : 0);
 
@@ -116,10 +116,8 @@
 
 <div class="wrap">
 	<svg viewBox="0 0 {width} {height}" role="img" aria-label="Quartile transition belt">
-		<text class="axis-title" x={xL + nodeW / 2} y={18} text-anchor="middle">SABER 11</text>
-		<text class="axis-sub" x={xL + nodeW / 2} y={32} text-anchor="middle">high school exit</text>
-		<text class="axis-title" x={xR + nodeW / 2} y={18} text-anchor="middle">SABER PRO</text>
-		<text class="axis-sub" x={xR + nodeW / 2} y={32} text-anchor="middle">university exit</text>
+		<text class="axis-title" x={xL} y={14}>SABER 11</text>
+		<text class="axis-title" x={xR + nodeW} y={14} text-anchor="end">SABER PRO</text>
 
 		<g class="ribbons">
 			{#each ribbons as r (r.from + '-' + r.to)}
@@ -158,8 +156,7 @@
 			>
 				<rect class="hit" x={0} y={L.y0} width={xL + nodeW} height={Math.max(L.y1 - L.y0, 14)} />
 				<rect class="bar" x={xL} y={L.y0} width={nodeW} height={Math.max(L.y1 - L.y0, 1)} rx="3" />
-				<text x={xL - 8} y={(L.y0 + L.y1) / 2 - 2} text-anchor="end" class="q">Q{q}</text>
-				<text x={xL - 8} y={(L.y0 + L.y1) / 2 + 12} text-anchor="end" class="n">{fmtInt(L.n)}</text>
+				<text x={xL - 8} y={(L.y0 + L.y1) / 2 + 4} text-anchor="end" class="q">Q{q}</text>
 			</g>
 			<!-- right bar -->
 			<g
@@ -175,20 +172,15 @@
 			>
 				<rect class="hit" x={xR} y={R.y0} width={width - xR} height={Math.max(R.y1 - R.y0, 14)} />
 				<rect class="bar" x={xR} y={R.y0} width={nodeW} height={Math.max(R.y1 - R.y0, 1)} rx="3" />
-				<text x={xR + nodeW + 8} y={(R.y0 + R.y1) / 2 - 2} class="q">Q{q}</text>
-				<text x={xR + nodeW + 8} y={(R.y0 + R.y1) / 2 + 12} class="n">{fmtInt(R.n)}</text>
+				<text x={xR + nodeW + 8} y={(R.y0 + R.y1) / 2 + 4} class="q">Q{q}</text>
 			</g>
 		{/each}
-		<text class="axis-sub" x={xL - 8} y={margin.top - 8} text-anchor="end">top 25% ↑</text>
-		<text class="axis-sub" x={xR + nodeW + 8} y={margin.top - 8}>top 25% ↑</text>
 	</svg>
 
 	{#if tip}
 		<div class="tip" style:left="{tip.px}px" style:top="{tip.py}px">
-			<strong>SABER 11 Q{tip.r.from} → SABER PRO Q{tip.r.to}</strong>
-			<span class="dir {tip.r.dir}">{DIR_ICON[tip.r.dir]} {DIR_LABEL[tip.r.dir]}</span>
-			<span>{fmtInt(tip.r.n)} students</span>
-			<span>{fmtPct(tip.r.shareOfRow)} of SABER 11 Q{tip.r.from}</span>
+			<strong class="dir {tip.r.dir}">{DIR_ICON[tip.r.dir]} Q{tip.r.from} → Q{tip.r.to}</strong>
+			<span>{fmtInt(tip.r.n)} students · {fmtPct(tip.r.shareOfRow)} of Q{tip.r.from}</span>
 		</div>
 	{/if}
 </div>
@@ -207,10 +199,6 @@
 		font-size: 13px;
 		font-weight: 600;
 		fill: var(--text);
-	}
-	.axis-sub {
-		font-size: 10.5px;
-		fill: var(--text-3);
 	}
 	.ribbon {
 		cursor: pointer;
@@ -263,11 +251,6 @@
 		font-size: 13px;
 		font-weight: 600;
 		fill: var(--text);
-	}
-	.n {
-		font-size: 10.5px;
-		fill: var(--text-3);
-		font-variant-numeric: tabular-nums;
 	}
 	.tip {
 		position: absolute;

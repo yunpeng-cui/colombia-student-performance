@@ -8,10 +8,7 @@
 	import {
 		transitionCells,
 		moveSummary,
-		matches,
 		sameSelection,
-		direction,
-		fmtPct,
 		fmtInt
 	} from '#lib/transitions.js';
 
@@ -34,7 +31,7 @@
 	const filterGroups = [
 		{
 			key: 'school',
-			label: 'High school sector',
+			label: 'Sector',
 			options: [
 				{ value: ALL, label: 'All' },
 				{ value: 'Public', label: 'Public' },
@@ -43,12 +40,12 @@
 		},
 		{
 			key: 'stratum',
-			label: 'Housing stratum',
+			label: 'Stratum',
 			options: [
 				{ value: ALL, label: 'All' },
-				{ value: '1-2', label: 'Low (1 to 2)' },
-				{ value: '3-4', label: 'Middle (3 to 4)' },
-				{ value: '5-6', label: 'High (5 to 6)' }
+				{ value: '1-2', label: '1 & 2' },
+				{ value: '3-4', label: '3 & 4' },
+				{ value: '5-6', label: '5 & 6' }
 			]
 		},
 		{
@@ -64,7 +61,7 @@
 			key: 'program',
 			label: 'Program',
 			options: [
-				{ value: ALL, label: 'All engineering' },
+				{ value: ALL, label: 'All' },
 				...['Industrial', 'Civil', 'Mechanical', 'Chemical', 'Electronic', 'Other'].map((p) => ({
 					value: p,
 					label: p
@@ -110,52 +107,9 @@
 		pinned = null;
 	}
 
-	let percentMode = $state(/** @type {'row' | 'all'} */ ('row'));
 
-	// ---------- one sentence that reads the active selection out loud ----------
-	let readout = $derived.by(() => {
-		const rows = filtered;
-		const T = rows.length;
-		if (!T) return 'No students match these filters.';
-		const sel = active;
-		if (!sel) {
-			const [up, , down] = summary;
-			return `Across ${fmtInt(T)} students, ${fmtPct(up.share)} moved up at least one quartile and ${fmtPct(down.share)} moved down. Hover or click any cell, ribbon, bar, or tile to explore.`;
-		}
-		const picked = rows.filter((d) => matches(d.q11, d.qpro, sel));
-		const n = picked.length;
-		const split = (/** @type {typeof rows} */ arr) => {
-			const c = { up: 0, same: 0, down: 0 };
-			for (const d of arr) c[direction(d.q11, d.qpro)]++;
-			return c;
-		};
-		if (sel.kind === 'cell') {
-			const rowN = matrix.fromTotals.get(sel.from) ?? 0;
-			const verb = sel.to > sel.from ? 'climbed to' : sel.to < sel.from ? 'fell to' : 'stayed in';
-			return `Of ${fmtInt(rowN)} students in SABER 11 Q${sel.from}, ${fmtInt(n)} (${fmtPct(rowN ? n / rowN : 0)}) ${verb} SABER PRO Q${sel.to}. That is ${fmtPct(n / T)} of everyone in view.`;
-		}
-		if (sel.kind === 'from') {
-			const c = split(picked);
-			const note = sel.q === 4 ? ' (Q4 can only stay or fall)' : sel.q === 1 ? ' (Q1 can only stay or rise)' : '';
-			return `Of ${fmtInt(n)} students who started in SABER 11 Q${sel.q}: ${fmtPct(c.up / n)} moved up, ${fmtPct(c.same / n)} stayed, ${fmtPct(c.down / n)} moved down${note}.`;
-		}
-		if (sel.kind === 'to') {
-			const c = split(picked);
-			return `Of ${fmtInt(n)} students who ended in SABER PRO Q${sel.q}: ${fmtPct(c.up / n)} came up from a lower quartile, ${fmtPct(c.same / n)} were already there, ${fmtPct(c.down / n)} came down from a higher one.`;
-		}
-		// direction
-		const top = matrix.cells
-			.filter((c) => c.dir === sel.dir)
-			.sort((a, b) => b.n - a.n)[0];
-		const word = sel.dir === 'up' ? 'moved up' : sel.dir === 'down' ? 'moved down' : 'stayed in the same quartile';
-		const jumps = sel.dir === 'same' ? 0 : picked.filter((d) => Math.abs(d.qpro - d.q11) >= 2).length;
-		return `${fmtInt(n)} students (${fmtPct(n / T)}) ${word}.` +
-			(top ? ` Largest group: Q${top.from} → Q${top.to} (${fmtInt(top.n)}).` : '') +
-			(sel.dir !== 'same' ? ` ${fmtPct(n ? jumps / n : 0)} of them moved two or more quartiles.` : '');
-	});
 
 	let activeDir = $derived(active?.kind === 'dir' ? active.dir : null);
-	let anyFilter = $derived(Object.values(filters).some((v) => v !== ALL));
 </script>
 
 <svelte:head>
@@ -166,234 +120,101 @@
 
 <main>
 	<header>
-		<a class="back" href="/">← All prototypes</a>
-		<p class="eyebrow">Prototype 1 · Question 3.1.3</p>
-		<h1>Who moves up a quartile between SABER 11 and SABER PRO, and who moves down?</h1>
-		<p class="lede">
-			Each student is placed in a quartile of this cohort on both exams. The heatmap gives exact
-			shares; the belt shows the same moves as flows. Both views share one selection and one set of
-			filters.
-		</p>
+		<a class="back" href="/" aria-label="All prototypes">←</a>
+		<h1>Quartile moves: SABER 11 → SABER PRO</h1>
 	</header>
 
 	<section class="controls">
 		<FilterBar bind:filters groups={filterGroups} onreset={resetAll} />
+		<span class="n">n = {fmtInt(filtered.length)}</span>
 	</section>
 
 	{#if loading}
-		<p class="loading">Loading 12,411 students…</p>
+		<p class="loading">Loading…</p>
 	{:else}
-		<section>
-			<MoveSummary
-				{summary}
-				total={filtered.length}
-				{activeDir}
-				onselect={(dir) => select({ kind: 'dir', dir })}
-				onhover={(dir) => hover(dir ? { kind: 'dir', dir } : null)}
+		<MoveSummary
+			{summary}
+			{activeDir}
+			onselect={(dir) => select({ kind: 'dir', dir })}
+			onhover={(dir) => hover(dir ? { kind: 'dir', dir } : null)}
+		/>
+
+		<section class="views">
+			<TransitionHeatmap
+				cells={matrix.cells}
+				fromTotals={matrix.fromTotals}
+				toTotals={matrix.toTotals}
+				total={matrix.total}
+				{active}
+				{pinned}
+				onhover={hover}
+				onselect={select}
+			/>
+			<QuartileBelt
+				cells={matrix.cells}
+				fromTotals={matrix.fromTotals}
+				toTotals={matrix.toTotals}
+				total={matrix.total}
+				{active}
+				onhover={hover}
+				onselect={select}
 			/>
 		</section>
 
-		<p class="readout" aria-live="polite">
-			{readout}
-			{#if pinned}
-				<button type="button" class="clear" onclick={() => (pinned = null)}>Clear selection (Esc)</button>
-			{/if}
-		</p>
-
-		<section class="views">
-			<figure class="panel">
-				<figcaption>
-					<span>Transition matrix</span>
-					<span class="toggle" role="group" aria-label="Percent base">
-						<button type="button" class:on={percentMode === 'row'} onclick={() => (percentMode = 'row')}>% of row</button>
-						<button type="button" class:on={percentMode === 'all'} onclick={() => (percentMode = 'all')}>% of all</button>
-					</span>
-				</figcaption>
-				<TransitionHeatmap
-					cells={matrix.cells}
-					fromTotals={matrix.fromTotals}
-					toTotals={matrix.toTotals}
-					total={matrix.total}
-					mode={percentMode}
-					{active}
-					{pinned}
-					onhover={hover}
-					onselect={select}
-				/>
-			</figure>
-
-			<figure class="panel">
-				<figcaption>
-					<span>Quartile belt</span>
-					<span class="legend">
-						<span><i class="sw up"></i>▲ moved up</span>
-						<span><i class="sw same"></i>= stayed</span>
-						<span><i class="sw down"></i>▼ moved down</span>
-					</span>
-				</figcaption>
-				<QuartileBelt
-					cells={matrix.cells}
-					fromTotals={matrix.fromTotals}
-					toTotals={matrix.toTotals}
-					total={matrix.total}
-					{active}
-					onhover={hover}
-					onselect={select}
-				/>
-			</figure>
-		</section>
-
 		<footer>
-			<p>
-				<strong>How quartiles are defined.</strong> SABER 11 uses the sum of its five modules;
-				SABER PRO uses the global score. Cut points come from all 12,411 students and stay fixed
-				when you filter, so a filtered group can have more or fewer than 25% in a quartile. A
-				student who starts in Q4 cannot move up, and one who starts in Q1 cannot move down.
-			</p>
-			{#if anyFilter}
-				<p>Filters active: quartile sizes on the bars reflect the filtered group only.</p>
-			{/if}
-			<p class="source">
-				Data: Delahoz-Dominguez, Zuluaga &amp; Fontalvo-Herrera (2020), Data in Brief 30, 105537.
-			</p>
+			Quartiles within cohort (cut points fixed under filters). Cells: % of SABER 11 row.
+			Data: Delahoz-Dominguez et al. (2020).
 		</footer>
 	{/if}
 </main>
 
 <style>
 	main {
-		max-width: 1180px;
+		max-width: 1080px;
 		margin: 0 auto;
-		padding: 24px 16px 48px;
+		padding: 20px 16px 40px;
 		display: grid;
-		gap: 18px;
+		gap: 16px;
+	}
+	header {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
 	}
 	.back {
-		font-size: 0.85rem;
 		text-decoration: none;
-	}
-	.eyebrow {
-		margin: 12px 0 0;
-		font-size: 0.8rem;
-		color: var(--text-3);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		font-size: 1.1rem;
 	}
 	h1 {
-		margin: 4px 0 6px;
-		font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+		margin: 0;
+		font-size: clamp(1.2rem, 2.2vw, 1.5rem);
 		line-height: 1.25;
 	}
-	.lede {
-		margin: 0;
-		color: var(--text-2);
-		max-width: 75ch;
-	}
 	.controls {
-		padding: 12px 0;
-		border-top: 1px solid var(--border);
-		border-bottom: 1px solid var(--border);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 10px;
 	}
-	.readout {
-		margin: 0;
-		padding: 10px 14px;
-		background: var(--surface-2);
-		border-radius: 8px;
-		min-height: 3.2em;
-		font-size: 0.95rem;
-	}
-	.clear {
-		margin-left: 8px;
-		font: inherit;
-		font-size: 0.8rem;
-		color: var(--focus);
-		background: none;
-		border: none;
-		cursor: pointer;
-		text-decoration: underline;
-		padding: 0;
+	.n {
+		font-size: 0.85rem;
+		color: var(--text-3);
+		font-variant-numeric: tabular-nums;
 	}
 	.views {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 18px;
+		gap: 40px;
+		align-items: start;
 	}
-	@media (max-width: 900px) {
+	@media (max-width: 860px) {
 		.views {
 			grid-template-columns: 1fr;
 		}
 	}
-	.panel {
-		margin: 0;
-		border: 1px solid var(--border);
-		border-radius: 10px;
-		padding: 12px 14px 8px;
-		min-width: 0;
-	}
-	figcaption {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 8px;
-		font-weight: 600;
-		font-size: 0.95rem;
-		margin-bottom: 6px;
-	}
-	.toggle {
-		display: inline-flex;
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		overflow: hidden;
-	}
-	.toggle button {
-		font: inherit;
-		font-size: 0.78rem;
-		font-weight: 400;
-		border: none;
-		background: var(--surface);
-		color: var(--text-2);
-		padding: 4px 9px;
-		cursor: pointer;
-	}
-	.toggle button.on {
-		background: var(--surface-2);
-		color: var(--text);
-		font-weight: 600;
-	}
-	.legend {
-		display: inline-flex;
-		gap: 12px;
-		font-weight: 400;
-		font-size: 0.78rem;
-		color: var(--text-2);
-	}
-	.sw {
-		display: inline-block;
-		width: 10px;
-		height: 10px;
-		border-radius: 2px;
-		margin-right: 4px;
-		vertical-align: -1px;
-	}
-	.sw.up {
-		background: var(--up);
-	}
-	.sw.down {
-		background: var(--down);
-	}
-	.sw.same {
-		background: var(--same);
-	}
 	footer {
-		font-size: 0.82rem;
-		color: var(--text-2);
-		max-width: 80ch;
-	}
-	footer p {
-		margin: 0 0 6px;
-	}
-	.source {
+		font-size: 0.75rem;
 		color: var(--text-3);
 	}
 	.loading {
