@@ -1,0 +1,12 @@
+[project]
+name = "colombia-student-performance"
+version = "0.1.0"
+description = "Data prep for the CS1710 final project (SABER 11 to SABER PRO)"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+]
+
+[tool.uv]
+package = false
