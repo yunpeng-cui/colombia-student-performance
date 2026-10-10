@@ -44,6 +44,7 @@ npm run preview      # serve the build
 |---|---|
 | `/` | Index of prototypes |
 | `/prototype-1` | Quartile mobility: linked transition heatmap + quartile belt (Q3.1.3) |
+| `/prototype-2` | Compare two groups: two belts linked through a difference heatmap |
 
 ## Folders not in git
 

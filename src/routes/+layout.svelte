@@ -24,6 +24,8 @@
 		--down: #e0731f;
 		--same: #9a9993;
 		--focus: #2a78d6;
+		--group-a: #2a78d6;
+		--group-b: #c2408a;
 		--font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	}
 	@media (prefers-color-scheme: dark) {
@@ -39,6 +41,8 @@
 			--down: #e27a2a;
 			--same: #75746f;
 			--focus: #3987e5;
+			--group-a: #3987e5;
+			--group-b: #d55181;
 		}
 	}
 	:global(body) {

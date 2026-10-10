@@ -13,9 +13,11 @@
 				<span>Linked transition heatmap and quartile belt (Q3.1.3)</span>
 			</a>
 		</li>
-		<li class="todo">
-			<strong>Prototype 2</strong>
-			<span>Coming next</span>
+		<li>
+			<a href="/prototype-2">
+				<strong>Prototype 2 · Compare two groups</strong>
+				<span>Two belts side by side, linked through a difference heatmap</span>
+			</a>
 		</li>
 	</ul>
 
@@ -49,8 +51,7 @@
 		gap: 12px;
 		margin: 28px 0;
 	}
-	.cards a,
-	.cards .todo {
+	.cards a {
 		display: grid;
 		gap: 2px;
 		padding: 16px;
@@ -65,9 +66,6 @@
 	.cards span {
 		color: var(--text-2);
 		font-size: 0.92rem;
-	}
-	.todo {
-		opacity: 0.55;
 	}
 	.source {
 		font-size: 0.8rem;

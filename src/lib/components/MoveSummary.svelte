@@ -4,13 +4,13 @@
 	/**
 	 * Up / same / down shares. Doubles as the color legend. Click to select a direction
 	 * in every view (LINKING: highlight, nothing removed).
-	 * @type {{ summary: { dir: 'up'|'same'|'down', n: number, share: number }[], activeDir?: string | null, onselect?: (dir: 'up'|'same'|'down') => void, onhover?: (dir: 'up'|'same'|'down' | null) => void }}
+	 * @type {{ summary: { dir: 'up'|'same'|'down', n: number, share: number }[], activeDir?: string | null, compact?: boolean, onselect?: (dir: 'up'|'same'|'down') => void, onhover?: (dir: 'up'|'same'|'down' | null) => void }}
 	 */
-	let { summary, activeDir = null, onselect = () => {}, onhover = () => {} } = $props();
+	let { summary, activeDir = null, compact = false, onselect = () => {}, onhover = () => {} } = $props();
 	const WORD = { up: 'up', same: 'same', down: 'down' };
 </script>
 
-<div class="chips">
+<div class="chips" class:compact>
 	{#each summary as s (s.dir)}
 		<button
 			type="button"
@@ -60,6 +60,16 @@
 	}
 	.chip.same {
 		--c: var(--same);
+	}
+	.compact .chip {
+		padding: 0 6px;
+		gap: 4px;
+	}
+	.compact .value {
+		font-size: 1.05rem;
+	}
+	.compact .word {
+		display: none;
 	}
 	.chip.dim {
 		opacity: 0.4;
