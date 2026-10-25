@@ -26,6 +26,13 @@
 		--focus: #2a78d6;
 		--group-a: #2a78d6;
 		--group-b: #c2408a;
+		/* housing strata 1 (lowest) to 6 (highest): one hue, light to dark */
+		--s1: #b3d0f0;
+		--s2: #86b4e6;
+		--s3: #5a96d8;
+		--s4: #3479c4;
+		--s5: #205ea3;
+		--s6: #15427a;
 		--font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	}
 	@media (prefers-color-scheme: dark) {
@@ -43,6 +50,13 @@
 			--focus: #3987e5;
 			--group-a: #3987e5;
 			--group-b: #d55181;
+			/* dark mode: low strata recede into the surface, high strata get brighter */
+			--s1: #2d5486;
+			--s2: #3a6ca8;
+			--s3: #5288c6;
+			--s4: #74a5de;
+			--s5: #9cc2ee;
+			--s6: #cae0f8;
 		}
 	}
 	:global(body) {

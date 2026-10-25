@@ -26,9 +26,21 @@ The raw file is **not committed**. Put it at `data/data_academic_performance.xls
 npm run data         # = uv run scripts/prepare_data.py
 ```
 
-This writes `static/data/students.csv` (committed, about 400 KB), which the site loads at
-`/data/students.csv`. Columns: `s11` (SABER 11 total), `pro` (SABER PRO global score),
-`q11` / `qpro` (cohort quartiles, 1 to 4), `gender`, `school`, `stratum`, `program`.
+This writes `static/data/students.csv` (committed, about 930 KB), which the site loads at
+`/data/students.csv`, plus `static/data/universities.csv` (id to name lookup).
+
+| Column | Meaning |
+|---|---|
+| `s11`, `pro` | SABER 11 total (sum of 5 subjects), SABER PRO global score |
+| `q11`, `qpro` | cohort quartiles, 1 to 4 |
+| `gender`, `school`, `stratum`, `program` | F/M, Public/Private, housing stratum 1 to 6, top 5 programs + Other |
+| `income`, `edu_mom`, `edu_dad` | ordinal: income band 1 to 7, parental education 1 to 6 (empty = unknown) |
+| `uni` | university id (see `universities.csv`) |
+| `mat11` `cr11` `cc11` `bio11` `eng11` | SABER 11 subjects (0 to 100) |
+| `qr` `cr` `cc` `eng` `wc` `fep` | SABER PRO modules (national percentiles; `fep` on 0 to 300) |
+
+Design drafts for views not built yet: `uv run --with matplotlib scripts/draft_figures.py`
+writes `static/drafts/*.png`.
 
 ## Develop
 
@@ -42,7 +54,7 @@ npm run preview      # serve the build
 
 | Route | What |
 |---|---|
-| `/` | Index of prototypes |
+| `/` | The story: setting, quartile mobility, strata bead strings, drafts, call to action |
 | `/prototype-1` | Quartile mobility: linked transition heatmap + quartile belt (Q3.1.3) |
 | `/prototype-2` | Compare two groups: two belts linked through a difference heatmap |
 
