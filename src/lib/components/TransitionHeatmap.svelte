@@ -1,9 +1,17 @@
 <script>
-	import { QUARTILES, QUARTILE_LABEL, DIR_ICON, matches, fmtPct, fmtInt } from '#lib/transitions.js';
+	import { movementColor } from '#lib/cohort-math.js';
+	import {
+		QUARTILES,
+		QUARTILE_LABEL,
+		DIR_ICON,
+		matches,
+		fmtPct,
+		fmtInt
+	} from '#lib/transitions.js';
 
 	/**
 	 * 4 x 4 transition matrix. Rows: SABER 11 quartile. Columns: SABER PRO quartile.
-	 * Hue = direction (green up, orange down, gray same). Strength = share.
+	 * Hue = direction. Color intensity = quartiles crossed; percentages show frequency.
 	 * Hover or click a cell, a row label, or a column label to link with the belt.
 	 * @type {{
 	 *   cells: any[], fromTotals: Map<number, number>, toTotals: Map<number, number>, total: number,
@@ -37,13 +45,8 @@
 
 	/** @param {any} c */
 	const share = (c) => (mode === 'row' ? c.shareOfRow : c.shareOfAll);
-	// Full color is reached at 70% of a row, or 25% of all students
-	let maxShare = $derived(mode === 'row' ? 0.7 : 0.25);
 	/** @param {any} c */
-	const strength = (c) => Math.round(12 + 88 * Math.min(1, share(c) / maxShare));
-	/** @param {any} c */
-	const fill = (c) =>
-		`color-mix(in oklab, var(--${c.dir}) ${strength(c)}%, var(--surface-2))`;
+	const fill = (c) => `color-mix(in oklab, ${movementColor(c.from, c.to)} 28%, var(--surface-2))`;
 
 	/** @type {{ c: any, px: number, py: number } | null} */
 	let tip = $state(null);
@@ -51,7 +54,9 @@
 	/** @param {any} c @param {MouseEvent} e */
 	function enterCell(c, e) {
 		onhover({ kind: 'cell', from: c.from, to: c.to });
-		const box = /** @type {SVGElement} */ (e.currentTarget).ownerSVGElement?.getBoundingClientRect();
+		const box = /** @type {SVGElement} */ (
+			e.currentTarget
+		).ownerSVGElement?.getBoundingClientRect();
 		const scale = box ? box.width / width : 1;
 		tip = { c, px: (x(c.to) + cell / 2) * scale, py: y(c.from) * scale };
 	}
@@ -90,7 +95,11 @@
 		{/each}
 
 		<!-- row axis: SABER 11 -->
-		<text class="axis-title" transform="translate(12 {margin.top + 2 * cell}) rotate(-90)" text-anchor="middle">SABER 11</text>
+		<text
+			class="axis-title"
+			transform="translate(12 {margin.top + 2 * cell}) rotate(-90)"
+			text-anchor="middle">SABER 11</text
+		>
 		{#each QUARTILES as q (q)}
 			<g
 				class="hdr"
@@ -134,14 +143,12 @@
 				/>
 				<text
 					class="pct"
-					class:light={strength(c) > 60}
 					x={x(c.to) + cell / 2 - gap / 2}
 					y={y(c.from) + cell / 2 + 4}
 					text-anchor="middle">{fmtPct(share(c))}</text
 				>
 			</g>
 		{/each}
-
 	</svg>
 
 	{#if tip}
@@ -213,9 +220,6 @@
 		fill: var(--text);
 		font-variant-numeric: tabular-nums;
 		pointer-events: none;
-	}
-	.light {
-		fill: #fff;
 	}
 	.tip {
 		position: absolute;

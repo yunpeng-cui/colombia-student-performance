@@ -1,0 +1,132 @@
+.insight-card {
+	min-width: 0;
+	margin: 0;
+	padding: 20px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: var(--surface);
+}
+.insight-card header {
+	display: flex;
+	align-items: start;
+	gap: 12px;
+	justify-content: space-between;
+}
+.insight-card h3 {
+	margin: 0 0 8px;
+	font-size: 1.05rem;
+	line-height: 1.35;
+}
+.insight-card .question {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+.insight-card .controls {
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 20px 0 14px;
+}
+.insight-card .controls label {
+	display: grid;
+	gap: 5px;
+	font-size: 0.72rem;
+	color: var(--text-2);
+	flex: 1;
+}
+.insight-card .controls input,
+.insight-card .controls select {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	font: inherit;
+	font-size: 0.78rem;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	padding: 8px;
+}
+.insight-card .plot {
+	overflow-x: auto;
+	margin: 12px -6px;
+}
+.insight-card .plot svg {
+	display: block;
+	width: 100%;
+	min-width: 440px;
+}
+.insight-card .plot svg text {
+	fill: var(--text-2);
+	font-size: 11px;
+}
+.insight-card .grid {
+	stroke: var(--border);
+	stroke-width: 0.7;
+}
+.insight-card .legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 14px;
+	color: var(--text-2);
+	font-size: 0.7rem;
+	margin: 14px 0;
+}
+.insight-card .legend i {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	margin-right: 4px;
+}
+.insight-card .detail {
+	min-height: 100px;
+	padding: 14px;
+	border-radius: 8px;
+	background: var(--surface-2);
+	font-size: 0.76rem;
+	line-height: 1.6;
+}
+.insight-card .detail strong {
+	display: block;
+	color: var(--text);
+	margin-bottom: 6px;
+}
+.insight-card .detail p {
+	margin: 5px 0;
+	color: var(--text-2);
+}
+.insight-card .detail button {
+	font: inherit;
+	padding: 3px 8px;
+	margin-top: 6px;
+}
+.insight-card .method {
+	margin: 14px 0 0;
+	color: var(--text-3);
+	font-size: 0.68rem;
+	line-height: 1.6;
+}
+.insight-card [role='button'] {
+	cursor: pointer;
+}
+.insight-card [role='button']:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+@media (max-width: 500px) {
+	.insight-card {
+		padding: 16px;
+	}
+}
+
+.insight-card header > div {
+	flex: 1;
+	min-width: 0;
+}
+.insight-card header > .chart-settings {
+	flex: none;
+}

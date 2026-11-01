@@ -1,4 +1,5 @@
 <script>
+	import { movementColor } from '#lib/cohort-math.js';
 	import { QUARTILES, DIR_ICON, matches, fmtPct, fmtInt } from '#lib/transitions.js';
 
 	/**
@@ -12,7 +13,15 @@
 	 *   onselect?: (s: import('#lib/transitions.js').Selection) => void
 	 * }}
 	 */
-	let { cells, fromTotals, toTotals, total, active = null, onhover = () => {}, onselect = () => {} } = $props();
+	let {
+		cells,
+		fromTotals,
+		toTotals,
+		total,
+		active = null,
+		onhover = () => {},
+		onselect = () => {}
+	} = $props();
 
 	const width = 440;
 	const height = 420;
@@ -24,7 +33,7 @@
 
 	let k = $derived(total ? (height - margin.top - margin.bottom - 3 * pad) / total : 0);
 
-	/** Vertical position of each quartile bar on one side, Q4 on top. @param {Map<number, number>} totals */
+	/** Vertical position of each quartile bar on one side, Q1 on top. @param {Map<number, number>} totals */
 	function layoutNodes(totals) {
 		/** @type {Map<number, {y0:number, y1:number, n:number}>} */
 		const m = new Map();
@@ -39,7 +48,7 @@
 	let left = $derived(layoutNodes(fromTotals));
 	let right = $derived(layoutNodes(toTotals));
 
-	// Stack ribbons inside each bar in quartile order (Q4 first) so they cross as little as possible.
+	// Stack ribbons inside each bar in quartile order (Q1 first) so they cross as little as possible.
 	let ribbons = $derived.by(() => {
 		const outY = new Map([...left].map(([q, n]) => [q, n.y0]));
 		const inY = new Map([...right].map(([q, n]) => [q, n.y0]));
@@ -56,7 +65,7 @@
 			}
 		}
 		for (const to of QUARTILES) {
-			for (const r of list.filter((r) => r.to === to).sort((a, b) => b.from - a.from)) {
+			for (const r of list.filter((r) => r.to === to).sort((a, b) => a.from - b.from)) {
 				const y1 = /** @type {number} */ (inY.get(to));
 				inY.set(to, y1 + r.h);
 				r.y1 = y1;
@@ -93,7 +102,9 @@
 	/** @param {MouseEvent} e */
 	function moveRibbon(e) {
 		if (!tip) return;
-		const box = /** @type {SVGElement} */ (e.currentTarget).ownerSVGElement?.getBoundingClientRect();
+		const box = /** @type {SVGElement} */ (
+			e.currentTarget
+		).ownerSVGElement?.getBoundingClientRect();
 		if (box) tip = { ...tip, px: e.clientX - box.left, py: e.clientY - box.top };
 	}
 	function leave() {
@@ -111,7 +122,10 @@
 	const nodeOn = (side, q) =>
 		!active ||
 		(active.kind === side && active.q === q) ||
-		cells.some((c) => (side === 'from' ? c.from === q : c.to === q) && c.n > 0 && matches(c.from, c.to, active));
+		cells.some(
+			(c) =>
+				(side === 'from' ? c.from === q : c.to === q) && c.n > 0 && matches(c.from, c.to, active)
+		);
 </script>
 
 <div class="wrap">
@@ -125,6 +139,7 @@
 				<path
 					d={ribbonPath(r)}
 					class="ribbon {r.dir}"
+					style:fill={movementColor(r.from, r.to)}
 					class:dim={!on}
 					class:hot={active && on}
 					role="button"
@@ -135,7 +150,10 @@
 					onmouseleave={leave}
 					onclick={() => onselect({ kind: 'cell', from: r.from, to: r.to })}
 					onkeydown={(e) => key(e, () => onselect({ kind: 'cell', from: r.from, to: r.to }))}
-				/>
+					><title
+						>Q{r.from} → Q{r.to}: {fmtInt(r.n)} students · {Math.abs(r.to - r.from)} quartile(s) {r.dir}</title
+					></path
+				>
 			{/each}
 		</g>
 
@@ -203,7 +221,7 @@
 	.ribbon {
 		cursor: pointer;
 		outline: none;
-		fill-opacity: 0.5;
+		fill-opacity: 0.76;
 		stroke: var(--surface);
 		stroke-width: 0.75;
 		transition: fill-opacity 120ms;

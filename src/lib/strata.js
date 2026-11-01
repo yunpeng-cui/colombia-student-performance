@@ -10,10 +10,16 @@ export const MIN_N = 50;
 export const ROWS = [
 	{ key: 'entry', label: 'SABER 11', sub: 'end of high school', kind: 's11' },
 	{ key: 'exit', label: 'SABER PRO', sub: 'end of university', kind: 'pro' },
-	{ key: 'q4', label: 'Started in Q4', sub: 'top 25% on SABER 11', kind: 'pro', q: 4 },
-	{ key: 'q3', label: 'Started in Q3', sub: '', kind: 'pro', q: 3 },
+	{ key: 'q1', label: 'Started in Q1', sub: 'bottom 25%', kind: 'pro', q: 1 },
 	{ key: 'q2', label: 'Started in Q2', sub: '', kind: 'pro', q: 2 },
-	{ key: 'q1', label: 'Started in Q1', sub: 'bottom 25%', kind: 'pro', q: 1 }
+	{ key: 'q3', label: 'Started in Q3', sub: '', kind: 'pro', q: 3 },
+	{
+		key: 'q4',
+		label: 'Started in Q4',
+		sub: 'top 25% on SABER 11',
+		kind: 'pro',
+		q: 4
+	}
 ];
 
 /**
@@ -23,8 +29,14 @@ export const ROWS = [
 export function beadRows(students) {
 	const rows = students.filter((d) => d.stratum != null);
 	const ref = {
-		s11: { mean: d3.mean(students, (d) => d.s11) ?? 0, sd: d3.deviation(students, (d) => d.s11) ?? 1 },
-		pro: { mean: d3.mean(students, (d) => d.pro) ?? 0, sd: d3.deviation(students, (d) => d.pro) ?? 1 }
+		s11: {
+			mean: d3.mean(students, (d) => d.s11) ?? 0,
+			sd: d3.deviation(students, (d) => d.s11) ?? 1
+		},
+		pro: {
+			mean: d3.mean(students, (d) => d.pro) ?? 0,
+			sd: d3.deviation(students, (d) => d.pro) ?? 1
+		}
 	};
 
 	return ROWS.map((row) => {

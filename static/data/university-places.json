@@ -1,0 +1,1149 @@
+{
+  "universities": [
+    {
+      "id": 0,
+      "name": "UNIVERSIDAD DE LOS ANDES-BOGOTÁ D.C.",
+      "n": 696,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 1,
+      "name": "UNIVERSIDAD INDUSTRIAL DE SANTANDER-BUCARAMANGA",
+      "n": 397,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 2,
+      "name": "ESCUELA COLOMBIANA DE INGENIERIA\"JULIO GARAVITO\"-BOGOTÁ D.C.",
+      "n": 397,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 3,
+      "name": "UNIVERSIDAD DEL NORTE-BARRANQUILLA",
+      "n": 376,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 4,
+      "name": "UNIVERSIDAD DISTRITAL\"FRANCISCO JOSE DE CALDAS\"-BOGOTÁ D.C.",
+      "n": 335,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 5,
+      "name": "FUNDACION UNIVERSIDAD DE AMERICA-BOGOTÁ D.C.",
+      "n": 326,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 6,
+      "name": "UNIVERSIDAD PONTIFICIA BOLIVARIANA-BUCARAMANGA",
+      "n": 303,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 7,
+      "name": "PONTIFICIA UNIVERSIDAD JAVERIANA-BOGOTÁ D.C.",
+      "n": 302,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 8,
+      "name": "UNIVERSIDAD COOPERATIVA DE COLOMBIA-BOGOTÁ D.C.",
+      "n": 287,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 9,
+      "name": "UNIVERSIDAD FRANCISCO DE PAULA SANTANDER-CUCUTA",
+      "n": 280,
+      "city": "CUCUTA"
+    },
+    {
+      "id": 10,
+      "name": "UNIVERSIDAD SANTO TOMAS-BOGOTÁ D.C.",
+      "n": 273,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 11,
+      "name": "UNIVERSIDAD CATOLICA DE COLOMBIA-BOGOTÁ D.C.",
+      "n": 258,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 12,
+      "name": "UNIVERSIDAD DE IBAGUE-IBAGUE",
+      "n": 257,
+      "city": "IBAGUE"
+    },
+    {
+      "id": 13,
+      "name": "UNIVERSIDAD NACIONAL DE COLOMBIA-BOGOTÁ D.C.",
+      "n": 251,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 14,
+      "name": "CORPORACION UNIVERSIDAD DE LA COSTA, CUC-BARRANQUILLA",
+      "n": 242,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 15,
+      "name": "FUNDACION UNIVERSITARIA TECNOLOGICO COMFENALCO - CARTAGENA      -CARTAGENA",
+      "n": 227,
+      "city": "CARTAGENA"
+    },
+    {
+      "id": 16,
+      "name": "UNIVERSIDAD TECNOLOGICA DE PEREIRA - ITP-PEREIRA",
+      "n": 226,
+      "city": "PEREIRA"
+    },
+    {
+      "id": 17,
+      "name": "UNIVERSIDAD MILITAR\"NUEVA GRANADA\"-BOGOTÁ D.C.",
+      "n": 226,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 18,
+      "name": "UNIVERSIDAD DEL ATLANTICO-BARRANQUILLA",
+      "n": 223,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 19,
+      "name": "FUNDACION UNIVERSIDAD DE BOGOTA\"JORGE TADEO LOZANO\"-BOGOTÁ D.C.",
+      "n": 219,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 20,
+      "name": "UNIVERSIDAD NACIONAL DE COLOMBIA-MEDELLIN",
+      "n": 195,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 21,
+      "name": "UNIVERSIDAD DE LA SABANA-CHIA",
+      "n": 189,
+      "city": "CHIA"
+    },
+    {
+      "id": 22,
+      "name": "UNIVERSIDAD DEL VALLE-CALI",
+      "n": 183,
+      "city": "CALI"
+    },
+    {
+      "id": 23,
+      "name": "UNIVERSIDAD DE PAMPLONA-PAMPLONA",
+      "n": 179,
+      "city": "PAMPLONA"
+    },
+    {
+      "id": 24,
+      "name": "UNIVERSIDAD ANTONIO NARIÑO-BOGOTÁ D.C.",
+      "n": 172,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 25,
+      "name": "UNIVERSIDAD AUTONOMA DEL CARIBE-BARRANQUILLA",
+      "n": 167,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 26,
+      "name": "UNIVERSIDAD NACIONAL DE COLOMBIA-MANIZALES",
+      "n": 163,
+      "city": "MANIZALES"
+    },
+    {
+      "id": 27,
+      "name": "PONTIFICIA UNIVERSIDAD JAVERIANA-CALI",
+      "n": 157,
+      "city": "CALI"
+    },
+    {
+      "id": 28,
+      "name": "UNIVERSIDAD EAFIT--MEDELLIN",
+      "n": 150,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 29,
+      "name": "UNIVERSIDAD TECNOLOGICA DE BOLIVAR-CARTAGENA",
+      "n": 147,
+      "city": "CARTAGENA"
+    },
+    {
+      "id": 30,
+      "name": "UNIVERSIDAD DE ANTIOQUIA-MEDELLIN",
+      "n": 135,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 31,
+      "name": "CORPORACION UNIVERSITARIA MINUTO DE DIOS -UNIMINUTO-BOGOTÁ D.C.",
+      "n": 133,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 32,
+      "name": "UNIVERSIDAD SANTO TOMAS-TUNJA",
+      "n": 131,
+      "city": "TUNJA"
+    },
+    {
+      "id": 33,
+      "name": "UNIVERSIDAD DEL MAGDALENA - UNIMAGDALENA-SANTA MARTA",
+      "n": 130,
+      "city": "SANTA MARTA"
+    },
+    {
+      "id": 34,
+      "name": "CORPORACION UNIVERSITARIA DE INVESTIGACION Y DESARROLLO -\"UDI\"-BUCARAMANGA",
+      "n": 124,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 35,
+      "name": "CORPORACION UNIVERSITARIA DEL HUILA-CORHUILA-NEIVA",
+      "n": 122,
+      "city": "NEIVA"
+    },
+    {
+      "id": 36,
+      "name": "UNIVERSIDAD DE CARTAGENA-CARTAGENA",
+      "n": 122,
+      "city": "CARTAGENA"
+    },
+    {
+      "id": 37,
+      "name": "UNIVERSIDAD PONTIFICIA BOLIVARIANA-MEDELLIN",
+      "n": 120,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 38,
+      "name": "UNIVERSIDAD DE SANTANDER - UDES-BUCARAMANGA",
+      "n": 118,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 39,
+      "name": "UNIVERSIDAD ECCI-BOGOTÁ D.C.",
+      "n": 114,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 40,
+      "name": "UNIVERSIDAD AUTONOMA DE OCCIDENTE-CALI",
+      "n": 109,
+      "city": "CALI"
+    },
+    {
+      "id": 41,
+      "name": "UNIVERSIDAD DE LA GUAJIRA-RIOHACHA",
+      "n": 106,
+      "city": "RIOHACHA"
+    },
+    {
+      "id": 42,
+      "name": "FUNDACION UNIVERSITARIA LOS LIBERTADORES-BOGOTÁ D.C.",
+      "n": 105,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 43,
+      "name": "UNIVERSIDAD LA GRAN COLOMBIA-BOGOTÁ D.C.",
+      "n": 102,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 44,
+      "name": "FUNDACION UNIVERSITARIA AGRARIA DE COLOMBIA -UNIAGRARIA-BOGOTÁ D.C.",
+      "n": 97,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 45,
+      "name": "UNIVERSIDAD ICESI-CALI",
+      "n": 91,
+      "city": "CALI"
+    },
+    {
+      "id": 46,
+      "name": "UNIVERSIDAD DE CORDOBA-MONTERIA",
+      "n": 88,
+      "city": "MONTERIA"
+    },
+    {
+      "id": 47,
+      "name": "UNIVERSIDAD PONTIFICIA BOLIVARIANA-MONTERIA",
+      "n": 87,
+      "city": "MONTERIA"
+    },
+    {
+      "id": 48,
+      "name": "POLITECNICO GRANCOLOMBIANO-BOGOTÁ D.C.",
+      "n": 86,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 49,
+      "name": "UNIVERSIDAD LIBRE-BOGOTÁ D.C.",
+      "n": 84,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 50,
+      "name": "UNIVERSIDAD SIMON BOLIVAR-BARRANQUILLA",
+      "n": 82,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 51,
+      "name": "UNIVERSIDAD CENTRAL-BOGOTÁ D.C.",
+      "n": 82,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 52,
+      "name": "CORPORACION UNIVERSITARIA DEL META-VILLAVICENCIO",
+      "n": 81,
+      "city": "VILLAVICENCIO"
+    },
+    {
+      "id": 53,
+      "name": "UNIVERSIDAD PEDAGOGICA Y TECNOLOGICA DE COLOMBIA-TUNJA",
+      "n": 76,
+      "city": "TUNJA"
+    },
+    {
+      "id": 54,
+      "name": "UNIVERSIDAD SERGIO ARBOLEDA-BOGOTÁ D.C.",
+      "n": 74,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 55,
+      "name": "UNIVERSIDAD LIBRE-BARRANQUILLA",
+      "n": 74,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 56,
+      "name": "UNIVERSIDAD LIBRE-PEREIRA",
+      "n": 66,
+      "city": "PEREIRA"
+    },
+    {
+      "id": 57,
+      "name": "CORPORACION UNIVERSIDAD PILOTO DE COLOMBIA-BOGOTÁ D.C.",
+      "n": 65,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 58,
+      "name": "UNIVERSIDAD DE SUCRE-SINCELEJO",
+      "n": 58,
+      "city": "SINCELEJO"
+    },
+    {
+      "id": 59,
+      "name": "UNIVERSIDAD EIA-MEDELLIN",
+      "n": 57,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 60,
+      "name": "CORPORACION UNIVERSIDAD PILOTO DE COLOMBIA-GIRARDOT",
+      "n": 55,
+      "city": "GIRARDOT"
+    },
+    {
+      "id": 61,
+      "name": "FUNDACION UNIVERSITARIA DE POPAYAN-POPAYAN",
+      "n": 55,
+      "city": "POPAYAN"
+    },
+    {
+      "id": 62,
+      "name": "CORPORACION UNIVERSITARIA DEL CARIBE - CECAR-SINCELEJO",
+      "n": 53,
+      "city": "SINCELEJO"
+    },
+    {
+      "id": 63,
+      "name": "UNIVERSIDAD DE LA SALLE-BOGOTÁ D.C.",
+      "n": 53,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 64,
+      "name": "UNIVERSIDAD DEL SINÚ 'Elías Bechara Zainúm' - UNISINÚ-MONTERIA",
+      "n": 51,
+      "city": "MONTERIA"
+    },
+    {
+      "id": 65,
+      "name": "UNIVERSIDAD PEDAGOGICA Y TECNOLOGICA DE COLOMBIA-SOGAMOSO",
+      "n": 51,
+      "city": "SOGAMOSO"
+    },
+    {
+      "id": 66,
+      "name": "UNIVERSITARIA AGUSTINIANA- UNIAGUSTINIANA-BOGOTÁ D.C.",
+      "n": 50,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 67,
+      "name": "UNIVERSIDAD DE MEDELLIN-MEDELLIN",
+      "n": 50,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 68,
+      "name": "UNIVERSIDAD SURCOLOMBIANA-NEIVA",
+      "n": 50,
+      "city": "NEIVA"
+    },
+    {
+      "id": 69,
+      "name": "UNIVERSIDAD DE BOYACA - UNIBOYACA-TUNJA",
+      "n": 49,
+      "city": "TUNJA"
+    },
+    {
+      "id": 70,
+      "name": "FUNDACION UNIVERSITARIA INTERNACIONAL DEL TROPICO AMERICANO-YOPAL",
+      "n": 48,
+      "city": "YOPAL"
+    },
+    {
+      "id": 71,
+      "name": "UNIVERSIDAD SANTIAGO DE CALI-CALI",
+      "n": 45,
+      "city": "CALI"
+    },
+    {
+      "id": 72,
+      "name": "FUNDACION UNIVERSIDAD AUTONOMA DE COLOMBIA -FUAC--BOGOTÁ D.C.",
+      "n": 43,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 73,
+      "name": "UNIVERSIDAD INCCA DE COLOMBIA-BOGOTÁ D.C.",
+      "n": 39,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 74,
+      "name": "UNIVERSIDAD CATOLICA DE PEREIRA-PEREIRA",
+      "n": 38,
+      "city": "PEREIRA"
+    },
+    {
+      "id": 75,
+      "name": "UNIVERSIDAD FRANCISCO DE PAULA SANTANDER-OCAÑA",
+      "n": 38,
+      "city": "OCAÑA"
+    },
+    {
+      "id": 76,
+      "name": "UNIVERSIDAD SANTO TOMAS-BUCARAMANGA",
+      "n": 33,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 77,
+      "name": "CORPORACION UNIVERSITARIA AUTONOMA DE NARIÑO -AUNAR-PASTO",
+      "n": 32,
+      "city": "PASTO"
+    },
+    {
+      "id": 78,
+      "name": "UNIVERSIDAD EAN-BOGOTÁ D.C.",
+      "n": 32,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 79,
+      "name": "UNIDAD CENTRAL DEL VALLE DEL CAUCA-TULUA",
+      "n": 30,
+      "city": "TULUA"
+    },
+    {
+      "id": 80,
+      "name": "UNIVERSIDAD DE NARIÑO-PASTO",
+      "n": 29,
+      "city": "PASTO"
+    },
+    {
+      "id": 81,
+      "name": "UNIVERSIDAD AUTONOMA LATINOAMERICANA-UNAULA-MEDELLIN",
+      "n": 29,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 82,
+      "name": "UNIVERSIDAD AUTONOMA DE MANIZALES-MANIZALES",
+      "n": 29,
+      "city": "MANIZALES"
+    },
+    {
+      "id": 83,
+      "name": "POLITECNICO COLOMBIANO\"JAIME ISAZA CADAVID\"-MEDELLIN",
+      "n": 29,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 84,
+      "name": "UNIVERSIDAD LIBRE-CALI",
+      "n": 29,
+      "city": "CALI"
+    },
+    {
+      "id": 85,
+      "name": "UNIVERSIDAD TECNOLOGICA DEL CHOCO\"DIEGO LUIS CORDOBA\"-QUIBDO",
+      "n": 28,
+      "city": "QUIBDO"
+    },
+    {
+      "id": 86,
+      "name": "UNIVERSIDAD MARIANA-PASTO",
+      "n": 27,
+      "city": "PASTO"
+    },
+    {
+      "id": 87,
+      "name": "UNIVERSIDAD LIBRE-CUCUTA",
+      "n": 23,
+      "city": "CUCUTA"
+    },
+    {
+      "id": 88,
+      "name": "UNIVERSIDAD DE SAN BUENAVENTURA-CALI",
+      "n": 22,
+      "city": "CALI"
+    },
+    {
+      "id": 89,
+      "name": "UNIVERSIDAD DEL CAUCA-POPAYAN",
+      "n": 22,
+      "city": "POPAYAN"
+    },
+    {
+      "id": 90,
+      "name": "UNIVERSIDAD AUTONOMA DE BUCARAMANGA-UNAB-BUCARAMANGA",
+      "n": 22,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 91,
+      "name": "UNIVERSIDAD EL BOSQUE-BOGOTÁ D.C.",
+      "n": 22,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 92,
+      "name": "UNIVERSIDAD DEL QUINDIO-ARMENIA",
+      "n": 22,
+      "city": "ARMENIA"
+    },
+    {
+      "id": 93,
+      "name": "ESCUELA DE ADMINISTRACION Y MERCADOTECNIA DEL QUINDIO-ARMENIA",
+      "n": 22,
+      "city": "ARMENIA"
+    },
+    {
+      "id": 94,
+      "name": "CORPORACION UNIVERSITARIA AMERICANA-BARRANQUILLA",
+      "n": 22,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 95,
+      "name": "INSTITUCION UNIVERSITARIA CENTRO DE ESTUDIOS SUPERIORES MARIA GORETTI-PASTO",
+      "n": 21,
+      "city": "PASTO"
+    },
+    {
+      "id": 96,
+      "name": "CORPORACION TECNOLOGICA INDUSTRIAL COLOMBIANA - TEINCO-BOGOTÁ D.C.",
+      "n": 20,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 97,
+      "name": "UNIVERSIDAD COOPERATIVA DE COLOMBIA-MEDELLIN",
+      "n": 20,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 98,
+      "name": "INSTITUCION  UNIVERSITARIA PASCUAL BRAVO-MEDELLIN",
+      "n": 19,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 99,
+      "name": "UNIVERSIDAD DE CUNDINAMARCA-UDEC-FUSAGASUGA",
+      "n": 19,
+      "city": "FUSAGASUGA"
+    },
+    {
+      "id": 100,
+      "name": "CORPORACION UNIVERSITARIA COMFACAUCA - UNICOMFACAUCA-POPAYAN",
+      "n": 18,
+      "city": "POPAYAN"
+    },
+    {
+      "id": 101,
+      "name": "INSTITUCION UNIVERSITARIA DE COLOMBIA - UNIVERSITARIA DE COLOMBIA-BOGOTÁ D.C.",
+      "n": 17,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 102,
+      "name": "UNIVERSIDAD POPULAR DEL CESAR-VALLEDUPAR",
+      "n": 16,
+      "city": "VALLEDUPAR"
+    },
+    {
+      "id": 103,
+      "name": "FUNDACION UNIVERSITARIA COLOMBO INTERNACIONAL - UNICOLOMBO-CARTAGENA",
+      "n": 16,
+      "city": "CARTAGENA"
+    },
+    {
+      "id": 104,
+      "name": "CORPORACION POLITECNICO DE LA COSTA ATLANTICA-BARRANQUILLA",
+      "n": 16,
+      "city": "BARRANQUILLA"
+    },
+    {
+      "id": 105,
+      "name": "UNIVERSIDAD NACIONAL ABIERTA Y A DISTANCIA UNAD-BOGOTÁ D.C.",
+      "n": 15,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 106,
+      "name": "UNIVERSIDAD MANUELA BELTRAN-UMB--BOGOTÁ D.C.",
+      "n": 14,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 107,
+      "name": "CORPORACION UNIVERSITARIA REPUBLICANA-BOGOTÁ D.C.",
+      "n": 14,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 108,
+      "name": "UNIVERSIDAD DE SAN BUENAVENTURA-MEDELLIN",
+      "n": 14,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 109,
+      "name": "COLEGIO MAYOR DE ANTIOQUIA-MEDELLIN",
+      "n": 14,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 110,
+      "name": "UNIVERSIDAD DEL SINÚ 'Elías Bechara Zainúm' - UNISINÚ-CARTAGENA",
+      "n": 14,
+      "city": "CARTAGENA"
+    },
+    {
+      "id": 111,
+      "name": "UNIVERSIDAD DE LOS LLANOS-VILLAVICENCIO",
+      "n": 13,
+      "city": "VILLAVICENCIO"
+    },
+    {
+      "id": 112,
+      "name": "INSTITUCION UNIVERSITARIA ANTONIO JOSE CAMACHO - UNIAJC-CALI",
+      "n": 13,
+      "city": "CALI"
+    },
+    {
+      "id": 113,
+      "name": "FUNDACION UNIVERSITARIA KONRAD LORENZ-BOGOTÁ D.C.",
+      "n": 13,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 114,
+      "name": "ESCUELA MILITAR DE AVIACION\"MARCO FIDEL SUAREZ\"-CALI",
+      "n": 12,
+      "city": "CALI"
+    },
+    {
+      "id": 115,
+      "name": "FUNDACION UNIVERSITARIA CAFAM-BOGOTÁ D.C.",
+      "n": 10,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 116,
+      "name": "CORPORACION UNIVERSITARIA EMPRESARIAL ALEXANDER VON HUMBOLDT - C.U.E.-ARMENIA",
+      "n": 9,
+      "city": "ARMENIA"
+    },
+    {
+      "id": 117,
+      "name": "UNIDADES TECNOLOGICAS DE SANTANDER-BUCARAMANGA",
+      "n": 8,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 118,
+      "name": "CORPORACION UNIVERSITARIA AUTONOMA DEL CAUCA-POPAYAN",
+      "n": 8,
+      "city": "POPAYAN"
+    },
+    {
+      "id": 119,
+      "name": "INSTITUTO TECNOLOGICO METROPOLITANO-MEDELLIN",
+      "n": 8,
+      "city": "MEDELLIN"
+    },
+    {
+      "id": 120,
+      "name": "CORPORACION UNIVERSITARIA LASALLISTA-CALDAS",
+      "n": 8,
+      "city": "CALDAS"
+    },
+    {
+      "id": 121,
+      "name": "FUNDACION UNIVERSITARIA NAVARRA - UNINAVARRA-NEIVA",
+      "n": 8,
+      "city": "NEIVA"
+    },
+    {
+      "id": 122,
+      "name": "FUNDACION UNIVERSITARIA DE SAN GIL - UNISANGIL -SAN GIL",
+      "n": 6,
+      "city": "SAN GIL"
+    },
+    {
+      "id": 123,
+      "name": "FUNDACION UNIVERSITARIA EMPRESARIAL DE LA CAMARA DE COMERCIO DE Bogotá -BOGOTÁ D.C.",
+      "n": 6,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 124,
+      "name": "CORPORACION UNIVERSITARIA ANTONIO JOSE DE SUCRE - CORPOSUCRE-SINCELEJO",
+      "n": 5,
+      "city": "SINCELEJO"
+    },
+    {
+      "id": 125,
+      "name": "INSTITUCION UNIVERSITARIA ITSA-SOLEDAD",
+      "n": 5,
+      "city": "SOLEDAD"
+    },
+    {
+      "id": 126,
+      "name": "INSTITUCION UNIVERSITARIA DE ENVIGADO-ENVIGADO",
+      "n": 3,
+      "city": "ENVIGADO"
+    },
+    {
+      "id": 127,
+      "name": "CORPORACION UNIVERSITARIA  UNITEC-BOGOTÁ D.C.",
+      "n": 3,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 128,
+      "name": "INSTITUTO TOLIMENSE DE FORMACION TECNICA PROFESIONAL -ESPINAL",
+      "n": 3,
+      "city": "ESPINAL"
+    },
+    {
+      "id": 129,
+      "name": "FUNDACION UNIVERSITARIA CLARETIANA - UNICLARETIANA-QUIBDO",
+      "n": 3,
+      "city": "QUIBDO"
+    },
+    {
+      "id": 130,
+      "name": "CORPORACION UNIFICADA NACIONAL DE EDUCACION SUPERIOR-CUN-BOGOTÁ D.C.",
+      "n": 2,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 131,
+      "name": "ESCUELA DE INGENIEROS MILITARES-BOGOTÁ D.C.",
+      "n": 2,
+      "city": "BOGOTÁ D.C."
+    },
+    {
+      "id": 132,
+      "name": "UNIVERSIDAD MANUELA BELTRAN-UMB--BUCARAMANGA",
+      "n": 1,
+      "city": "BUCARAMANGA"
+    },
+    {
+      "id": 133,
+      "name": "ESCUELA TECNOLOGICA INSTITUTO TECNICO CENTRAL -BOGOTÁ D.C.",
+      "n": 1,
+      "city": "BOGOTÁ D.C."
+    }
+  ],
+  "cities": [
+    {
+      "key": "BOGOTÁ D.C.",
+      "name": "Bogotá",
+      "latitude": 4.60971,
+      "longitude": -74.08175,
+      "geonameId": 3688689,
+      "source": "https://www.geonames.org/3688689/"
+    },
+    {
+      "key": "BUCARAMANGA",
+      "name": "Bucaramanga",
+      "latitude": 7.125,
+      "longitude": -73.11895,
+      "geonameId": 3688465,
+      "source": "https://www.geonames.org/3688465/"
+    },
+    {
+      "key": "BARRANQUILLA",
+      "name": "Barranquilla",
+      "latitude": 10.96854,
+      "longitude": -74.78132,
+      "geonameId": 3689147,
+      "source": "https://www.geonames.org/3689147/"
+    },
+    {
+      "key": "CUCUTA",
+      "name": "Cúcuta",
+      "latitude": 7.90745,
+      "longitude": -72.5049,
+      "geonameId": 3685533,
+      "source": "https://www.geonames.org/3685533/"
+    },
+    {
+      "key": "IBAGUE",
+      "name": "Ibagué",
+      "latitude": 4.43573,
+      "longitude": -75.20289,
+      "geonameId": 3680656,
+      "source": "https://www.geonames.org/3680656/"
+    },
+    {
+      "key": "CARTAGENA",
+      "name": "Cartagena",
+      "latitude": 10.39817,
+      "longitude": -75.49328,
+      "geonameId": 3687238,
+      "source": "https://www.geonames.org/3687238/"
+    },
+    {
+      "key": "PEREIRA",
+      "name": "Pereira",
+      "latitude": 4.81428,
+      "longitude": -75.69488,
+      "geonameId": 3672486,
+      "source": "https://www.geonames.org/3672486/"
+    },
+    {
+      "key": "MEDELLIN",
+      "name": "Medellín",
+      "latitude": 6.245,
+      "longitude": -75.57151,
+      "geonameId": 3674962,
+      "source": "https://www.geonames.org/3674962/"
+    },
+    {
+      "key": "CHIA",
+      "name": "Chía",
+      "latitude": 4.85876,
+      "longitude": -74.05866,
+      "geonameId": 3686675,
+      "source": "https://www.geonames.org/3686675/"
+    },
+    {
+      "key": "CALI",
+      "name": "Cali",
+      "latitude": 3.43054,
+      "longitude": -76.5199,
+      "geonameId": 3687925,
+      "source": "https://www.geonames.org/3687925/"
+    },
+    {
+      "key": "PAMPLONA",
+      "name": "Pamplona",
+      "latitude": 7.37565,
+      "longitude": -72.64795,
+      "geonameId": 3673045,
+      "source": "https://www.geonames.org/3673045/"
+    },
+    {
+      "key": "MANIZALES",
+      "name": "Manizales",
+      "latitude": 5.0668,
+      "longitude": -75.50684,
+      "geonameId": 3675443,
+      "source": "https://www.geonames.org/3675443/"
+    },
+    {
+      "key": "TUNJA",
+      "name": "Tunja",
+      "latitude": 5.54481,
+      "longitude": -73.35756,
+      "geonameId": 3666608,
+      "source": "https://www.geonames.org/3666608/"
+    },
+    {
+      "key": "SANTA MARTA",
+      "name": "Santa Marta",
+      "latitude": 11.23855,
+      "longitude": -74.19427,
+      "geonameId": 3668605,
+      "source": "https://www.geonames.org/3668605/"
+    },
+    {
+      "key": "NEIVA",
+      "name": "Neiva",
+      "latitude": 2.93001,
+      "longitude": -75.27973,
+      "geonameId": 3673899,
+      "source": "https://www.geonames.org/3673899/"
+    },
+    {
+      "key": "RIOHACHA",
+      "name": "Riohacha",
+      "latitude": 11.54444,
+      "longitude": -72.90722,
+      "geonameId": 3670745,
+      "source": "https://www.geonames.org/3670745/"
+    },
+    {
+      "key": "MONTERIA",
+      "name": "Montería",
+      "latitude": 8.75081,
+      "longitude": -75.87823,
+      "geonameId": 3674453,
+      "source": "https://www.geonames.org/3674453/"
+    },
+    {
+      "key": "VILLAVICENCIO",
+      "name": "Villavicencio",
+      "latitude": 4.13238,
+      "longitude": -73.62564,
+      "geonameId": 3665900,
+      "source": "https://www.geonames.org/3665900/"
+    },
+    {
+      "key": "SINCELEJO",
+      "name": "Sincelejo",
+      "latitude": 9.3045,
+      "longitude": -75.3905,
+      "geonameId": 3667983,
+      "source": "https://www.geonames.org/3667983/"
+    },
+    {
+      "key": "GIRARDOT",
+      "name": "Girardot City",
+      "latitude": 4.30079,
+      "longitude": -74.80754,
+      "geonameId": 3682028,
+      "source": "https://www.geonames.org/3682028/"
+    },
+    {
+      "key": "POPAYAN",
+      "name": "Popayán",
+      "latitude": 2.43823,
+      "longitude": -76.61316,
+      "geonameId": 3671916,
+      "source": "https://www.geonames.org/3671916/"
+    },
+    {
+      "key": "SOGAMOSO",
+      "name": "Sogamoso",
+      "latitude": 5.71434,
+      "longitude": -72.93391,
+      "geonameId": 3667873,
+      "source": "https://www.geonames.org/3667873/"
+    },
+    {
+      "key": "YOPAL",
+      "name": "Yopal",
+      "latitude": 5.33573,
+      "longitude": -72.3939,
+      "geonameId": 3665688,
+      "source": "https://www.geonames.org/3665688/"
+    },
+    {
+      "key": "OCAÑA",
+      "name": "Ocaña",
+      "latitude": 8.23773,
+      "longitude": -73.35604,
+      "geonameId": 3673662,
+      "source": "https://www.geonames.org/3673662/"
+    },
+    {
+      "key": "PASTO",
+      "name": "Pasto",
+      "latitude": 1.21456,
+      "longitude": -77.27846,
+      "geonameId": 3672778,
+      "source": "https://www.geonames.org/3672778/"
+    },
+    {
+      "key": "TULUA",
+      "name": "Tuluá",
+      "latitude": 4.08484,
+      "longitude": -76.19548,
+      "geonameId": 3666645,
+      "source": "https://www.geonames.org/3666645/"
+    },
+    {
+      "key": "QUIBDO",
+      "name": "Quibdó",
+      "latitude": 5.69188,
+      "longitude": -76.65835,
+      "geonameId": 3671116,
+      "source": "https://www.geonames.org/3671116/"
+    },
+    {
+      "key": "ARMENIA",
+      "name": "Armenia",
+      "latitude": 4.53656,
+      "longitude": -75.67263,
+      "geonameId": 3689560,
+      "source": "https://www.geonames.org/3689560/"
+    },
+    {
+      "key": "FUSAGASUGA",
+      "name": "Fusagasugá",
+      "latitude": 4.33646,
+      "longitude": -74.36378,
+      "geonameId": 3682274,
+      "source": "https://www.geonames.org/3682274/"
+    },
+    {
+      "key": "VALLEDUPAR",
+      "name": "Valledupar",
+      "latitude": 10.46538,
+      "longitude": -73.2531,
+      "geonameId": 3666304,
+      "source": "https://www.geonames.org/3666304/"
+    },
+    {
+      "key": "CALDAS",
+      "name": "Caldas",
+      "latitude": 6.09106,
+      "longitude": -75.63569,
+      "geonameId": 3687952,
+      "source": "https://www.geonames.org/3687952/"
+    },
+    {
+      "key": "SAN GIL",
+      "name": "San Gil",
+      "latitude": 6.55952,
+      "longitude": -73.13637,
+      "geonameId": 3669808,
+      "source": "https://www.geonames.org/3669808/"
+    },
+    {
+      "key": "SOLEDAD",
+      "name": "Soledad",
+      "latitude": 10.91843,
+      "longitude": -74.76459,
+      "geonameId": 3667849,
+      "source": "https://www.geonames.org/3667849/"
+    },
+    {
+      "key": "ENVIGADO",
+      "name": "Envigado",
+      "latitude": 6.17591,
+      "longitude": -75.59174,
+      "geonameId": 3682631,
+      "source": "https://www.geonames.org/3682631/"
+    },
+    {
+      "key": "ESPINAL",
+      "name": "Espinal",
+      "latitude": 4.14924,
+      "longitude": -74.88429,
+      "geonameId": 3682573,
+      "source": "https://www.geonames.org/3682573/"
+    }
+  ],
+  "sources": {
+    "coordinates": "https://download.geonames.org/export/dump/cities15000.zip",
+    "coordinatesLicense": "GeoNames, CC BY 4.0",
+    "boundaries": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2",
+    "boundaryLicense": "Natural Earth, public domain"
+  },
+  "locationMeaning": "City named in each university label, matched to one Colombian GeoNames populated place. City coordinates are not campus coordinates.",
+  "sha256": {
+    "cities15000": "aa6bd0f3eebf6352de806583d382f22d2da57808df7b3a3b6bc19519f9977a6c",
+    "countries": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+  },
+  "sourceWorkbookColumns": [
+    "COD_S11",
+    "GENDER",
+    "EDU_FATHER",
+    "EDU_MOTHER",
+    "OCC_FATHER",
+    "OCC_MOTHER",
+    "STRATUM",
+    "SISBEN",
+    "PEOPLE_HOUSE",
+    "Unnamed: 9",
+    "INTERNET",
+    "TV",
+    "COMPUTER",
+    "WASHING_MCH",
+    "MIC_OVEN",
+    "CAR",
+    "DVD",
+    "FRESH",
+    "PHONE",
+    "MOBILE",
+    "REVENUE",
+    "JOB",
+    "SCHOOL_NAME",
+    "SCHOOL_NAT",
+    "SCHOOL_TYPE",
+    "MAT_S11",
+    "CR_S11",
+    "CC_S11",
+    "BIO_S11",
+    "ENG_S11",
+    "Cod_SPro",
+    "UNIVERSITY",
+    "ACADEMIC_PROGRAM",
+    "QR_PRO",
+    "CR_PRO",
+    "CC_PRO",
+    "ENG_PRO",
+    "WC_PRO",
+    "FEP_PRO",
+    "G_SC",
+    "PERCENTILE",
+    "2ND_DECILE",
+    "QUARTILE",
+    "SEL",
+    "SEL_IHE"
+  ],
+  "sourceRows": 12411
+}

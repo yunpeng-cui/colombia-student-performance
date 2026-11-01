@@ -1,4 +1,5 @@
 <script>
+	import ChartSettings from './ChartSettings.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import MoveSummary from '#lib/components/MoveSummary.svelte';
 	import TransitionHeatmap from '#lib/components/TransitionHeatmap.svelte';
@@ -15,13 +16,18 @@
 
 	// ---------- FILTER state (removes students, every view recomputes) ----------
 	const ALL = 'all';
-	const emptyFilters = () => ({ school: ALL, stratum: ALL, gender: ALL, program: ALL });
+	const emptyFilters = () => ({
+		school: ALL,
+		stratum: ALL,
+		gender: ALL,
+		program: ALL
+	});
 	let filters = $state(emptyFilters());
 
 	const filterGroups = [
 		{
 			key: 'school',
-			label: 'Sector',
+			label: 'High school sector',
 			options: [
 				{ value: ALL, label: 'All' },
 				{ value: 'Public', label: 'Public' },
@@ -104,6 +110,10 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (pinned = null)} />
 
 <div class="mobility">
+	<div class="chart-key">
+		<span>Q1 = bottom 25% · Q4 = top 25%. Darker color = more quartiles crossed.</span
+		><ChartSettings />
+	</div>
 	{#if showFilters}
 		<div class="controls">
 			<FilterBar bind:filters groups={filterGroups} onreset={resetAll} />
@@ -150,6 +160,14 @@
 </div>
 
 <style>
+	.chart-key {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		font-size: 0.74rem;
+		color: var(--text-2);
+	}
 	.mobility {
 		display: grid;
 		gap: 16px;

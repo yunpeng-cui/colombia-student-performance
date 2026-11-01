@@ -1,7 +1,7 @@
 import * as d3 from 'd3';
 
-/** Quartiles drawn top to bottom: Q4 (top 25%) sits on top so "moving up" looks like moving up. */
-export const QUARTILES = [4, 3, 2, 1];
+/** Consistent reading order, top to bottom: Q1 (bottom 25%) through Q4 (top 25%). */
+export const QUARTILES = [1, 2, 3, 4];
 
 export const QUARTILE_LABEL = {
 	4: 'Q4 · top 25%',
@@ -61,8 +61,16 @@ export function transitionCells(rows) {
 		(d) => d.q11,
 		(d) => d.qpro
 	);
-	const fromTotals = d3.rollup(rows, (v) => v.length, (d) => d.q11);
-	const toTotals = d3.rollup(rows, (v) => v.length, (d) => d.qpro);
+	const fromTotals = d3.rollup(
+		rows,
+		(v) => v.length,
+		(d) => d.q11
+	);
+	const toTotals = d3.rollup(
+		rows,
+		(v) => v.length,
+		(d) => d.qpro
+	);
 	const total = rows.length;
 
 	const cells = [];

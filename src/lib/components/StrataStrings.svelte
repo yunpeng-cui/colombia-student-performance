@@ -24,7 +24,10 @@
 	const rowH = 62;
 	const height = margin.top + 5 * rowH + margin.bottom;
 
-	const x = d3.scaleLinear().domain([-1.4, 1.4]).range([margin.left, width - margin.right]);
+	const x = d3
+		.scaleLinear()
+		.domain([-1.4, 1.4])
+		.range([margin.left, width - margin.right]);
 	const r = d3.scaleSqrt().domain([0, 4100]).range([0, 17]);
 	const ticks = [-1, -0.5, 0, 0.5, 1];
 
@@ -36,12 +39,19 @@
 	const SLOT = {
 		entry: [0, 0, null],
 		exit: [null, 1, 0],
-		q4: [null, null, 1],
-		q3: [null, null, 2],
-		q2: [null, null, 3],
-		q1: [null, null, 4]
+		q4: [null, null, 4],
+		q3: [null, null, 3],
+		q2: [null, null, 2],
+		q1: [null, null, 1]
 	};
-	const PARENT = { entry: null, exit: 'entry', q4: 'exit', q3: 'exit', q2: 'exit', q1: 'exit' };
+	const PARENT = {
+		entry: null,
+		exit: 'entry',
+		q4: 'exit',
+		q3: 'exit',
+		q2: 'exit',
+		q1: 'exit'
+	};
 
 	const yOf = (/** @type {number} */ slot) => margin.top + slot * rowH + rowH / 2;
 
@@ -51,7 +61,12 @@
 		if (slot != null) return { y: yOf(slot), visible: true, ref: key };
 		// hidden: sit on the parent if it is visible, otherwise stay on own last slot
 		const parent = PARENT[/** @type {keyof typeof PARENT} */ (key)];
-		if (parent && SLOT[parent][step] != null) return { y: yOf(/** @type {number} */ (SLOT[parent][step])), visible: false, ref: parent };
+		if (parent && SLOT[parent][step] != null)
+			return {
+				y: yOf(/** @type {number} */ (SLOT[parent][step])),
+				visible: false,
+				ref: parent
+			};
 		const own = SLOT[key].find((s) => s != null) ?? 0;
 		return { y: yOf(own), visible: false, ref: key };
 	}
@@ -93,7 +108,13 @@
 <div class="strings">
 	<div class="steps" role="tablist" aria-label="Steps">
 		{#each CAPTION as c, i (i)}
-			<button type="button" role="tab" aria-selected={step === i} class:on={step === i} onclick={() => (step = i)}>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={step === i}
+				class:on={step === i}
+				onclick={() => (step = i)}
+			>
 				<span class="num">{i + 1}</span>{c}
 			</button>
 		{/each}
@@ -111,21 +132,40 @@
 				onmouseleave={() => (hovered = null)}
 				onclick={() => (pinned = pinned === s ? null : s)}
 			>
-				<span class="dot" style:background="var(--s{s})"></span>{s}{s === 1 ? ' lowest' : s === 6 ? ' highest' : ''}
+				<span class="dot" style:background="var(--s{s})"></span>{s}{s === 1
+					? ' lowest'
+					: s === 6
+						? ' highest'
+						: ''}
 			</button>
 		{/each}
 		<span class="lab hollow-key"><span class="dot hollow"></span>fewer than {MIN_N} students</span>
 	</div>
 
 	<div class="wrap">
-		<svg bind:this={svgEl} viewBox="0 0 {width} {height}" role="img" aria-label="Average score by housing stratum, in standard deviations from the cohort average">
+		<svg
+			bind:this={svgEl}
+			viewBox="0 0 {width} {height}"
+			role="img"
+			aria-label="Average score by housing stratum, in standard deviations from the cohort average"
+		>
 			<!-- axis -->
 			<g class="axis">
 				{#each ticks as t (t)}
-					<line x1={x(t)} x2={x(t)} y1={margin.top - 8} y2={height - margin.bottom + 4} class:zero={t === 0} />
-					<text x={x(t)} y={height - margin.bottom + 20} text-anchor="middle">{t > 0 ? '+' : ''}{t}</text>
+					<line
+						x1={x(t)}
+						x2={x(t)}
+						y1={margin.top - 8}
+						y2={height - margin.bottom + 4}
+						class:zero={t === 0}
+					/>
+					<text x={x(t)} y={height - margin.bottom + 20} text-anchor="middle"
+						>{t > 0 ? '+' : ''}{t}</text
+					>
 				{/each}
-				<text class="title" x={x(0)} y={height - 6} text-anchor="middle">Average score, in standard deviations from the cohort average (0)</text>
+				<text class="title" x={x(0)} y={height - 6} text-anchor="middle"
+					>Average score, in standard deviations from the cohort average (0)</text
+				>
 				<text class="side" x={x(-1.4)} y={margin.top - 18}>◂ below average</text>
 				<text class="side" x={x(1.4)} y={margin.top - 18} text-anchor="end">above average ▸</text>
 			</g>
@@ -133,21 +173,29 @@
 			{#each rows as row (row.key)}
 				{@const p = place(row.key)}
 				{@const pr = row.key === p.ref ? row : byKey.get(p.ref)}
-				<g class="row" class:hidden={!p.visible} class:faint={faint(row.key)} style:transform="translate(0px, {p.y}px)">
+				<g
+					class="row"
+					class:hidden={!p.visible}
+					class:faint={faint(row.key)}
+					style:transform="translate(0px, {p.y}px)"
+				>
 					<!-- row label -->
 					<text class="rlabel" x={12} y={-2}>{faint(row.key) ? 'All students' : row.label}</text>
-					<text class="rsub" x={12} y={13}>{faint(row.key) ? 'SABER PRO, any start' : row.sub}</text>
+					<text class="rsub" x={12} y={13}>{faint(row.key) ? 'SABER PRO, any start' : row.sub}</text
+					>
 
 					<!-- string: the gap between the lowest and highest trusted bead -->
 					{#if row.lo && row.hi}
 						<line class="string" x1={x(row.lo.z)} x2={x(row.hi.z)} y1={0} y2={0} />
 						<text class="gap" x={width - margin.right + 12} y={-2}>{fmtZ(row.gapZ)} SD</text>
-						<text class="gap-sub" x={width - margin.right + 12} y={13}>{fmtPts(row.gapPts)} pts</text>
+						<text class="gap-sub" x={width - margin.right + 12} y={13}
+							>{fmtPts(row.gapPts)} pts</text
+						>
 					{/if}
 				</g>
 
 				<!-- beads (outside the row group so each can slide on its own) -->
-				{#each row.beads as b (b.stratum)}
+				{#each row.beads.filter((b) => Number.isFinite(b.z)) as b (b.stratum)}
 					{@const parentBead = pr?.beads.find((d) => d.stratum === b.stratum)}
 					{@const bx = p.visible ? x(b.z) : x(parentBead?.z ?? b.z)}
 					{@const on = activeStratum == null || activeStratum === b.stratum}
@@ -159,15 +207,23 @@
 						style:transform="translate({bx}px, {p.y}px)"
 						role="button"
 						tabindex={p.visible ? 0 : -1}
-						aria-label="{row.label}, stratum {b.stratum}: {fmtInt(b.n)} students, average {fmtPts(b.mean)}"
+						aria-label="{row.label}, stratum {b.stratum}: {fmtInt(b.n)} students, average {fmtPts(
+							b.mean
+						)}"
 						onmouseenter={() => enterBead(b, row, bx, p.y)}
 						onmouseleave={leave}
 						onfocus={() => enterBead(b, row, bx, p.y)}
 						onblur={leave}
 						onclick={() => (pinned = pinned === b.stratum ? null : b.stratum)}
-						onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (pinned = pinned === b.stratum ? null : b.stratum)}
+						onkeydown={(e) =>
+							(e.key === 'Enter' || e.key === ' ') &&
+							(pinned = pinned === b.stratum ? null : b.stratum)}
 					>
-						<circle r={Math.max(3, r(b.n))} class:hollow={!b.trusted} style:--c="var(--s{b.stratum})" />
+						<circle
+							r={Math.max(3, r(b.n))}
+							class:hollow={!b.trusted}
+							style:--c="var(--s{b.stratum})"
+						/>
 						{#if r(b.n) >= 9}
 							<text class="blabel" y={4} text-anchor="middle">{b.stratum}</text>
 						{/if}
@@ -180,7 +236,12 @@
 			<div class="tip" style:left="{tip.px}px" style:top="{tip.py}px">
 				<strong>Stratum {tip.b.stratum} · {tip.row.label}</strong>
 				<span>{fmtInt(tip.b.n)} students{tip.b.trusted ? '' : ' (too few to trust)'}</span>
-				<span>Average {tip.row.kind === 's11' ? 'SABER 11 total' : 'SABER PRO'}: {fmtPts(tip.b.mean)} ({tip.b.z > 0 ? '+' : ''}{fmtZ(tip.b.z)} SD)</span>
+				<span
+					>Average {tip.row.kind === 's11' ? 'SABER 11 total' : 'SABER PRO'}: {fmtPts(tip.b.mean)} ({tip
+						.b.z > 0
+						? '+'
+						: ''}{fmtZ(tip.b.z)} SD)</span
+				>
 			</div>
 		{/if}
 	</div>
