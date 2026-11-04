@@ -41,7 +41,9 @@
 			.range([5, 33])
 	);
 	let config = $derived(MAP_METRICS[metric]);
-	let unitScale = $state(1);
+	let legendGradient=$derived('linear-gradient(90deg,'+Array.from({length:9},(_,i)=>mapColor(config.domain[0]+(config.domain[1]-config.domain[0])*i/8,metric,preferences.colorblind)).join(',')+')');
+ const legendNumber=d3.format('~g');
+ let unitScale = $state(1);
 	let initialTransform = d3.zoomIdentity;
 	const units = (pixels) => (pixels * unitScale) / transform.k;
 	let listed = $derived((city?.universities ?? []).slice().sort((a, b) => b.n - a.n));
@@ -186,7 +188,7 @@
 							cy={xy[1]}
 							r={units(selectedCity === c.key ? radius(c.n) + 5 : radius(c.n))}
 							fill={mapColor(c[metric], metric, preferences.colorblind)}
-							stroke={selectedCity === c.key ? 'var(--text)' : 'var(--surface)'}
+							stroke={selectedCity === c.key ? 'var(--text)' : 'var(--text-2)'}
 							stroke-width={units(selectedCity === c.key ? 2.5 : 1.5)}
 							opacity={selectedCity && selectedCity !== c.key ? 0.58 : 0.88}
 						/>
@@ -213,9 +215,7 @@
 			</g>
 		</svg>
 		<div class="map-top">
-			<span class="map-label">COLOMBIA / UNIVERSITY CITIES</span><span class="coverage"
-				>{summary.universities.length} universities · {summary.cities.length} cities</span
-			>
+			<span class="map-label">Colombia</span>
 		</div>
 		<div class="zoom-buttons" role="group" aria-label="Map zoom">
 			<button
@@ -230,39 +230,23 @@
 		</div>
 		<div class="map-metric">
 			<label
-				>Color by<select aria-label="Map color metric" bind:value={metric}
+				>Score<select aria-label="Map color metric" bind:value={metric}
 					>{#each Object.entries(MAP_METRICS) as [key, m]}<option value={key}>{m.label}</option
 						>{/each}</select
 				></label
 			>
 		</div>
-		<div class="map-legend">
-			<strong>{config.unit}</strong>
-			<div
-				class="color-scale"
-				style:background="linear-gradient(90deg,{mapColor(
-					config.domain[0],
-					metric,
-					preferences.colorblind
-				)},{mapColor(
-					(config.domain[0] + config.domain[1]) / 2,
-					metric,
-					preferences.colorblind
-				)},{mapColor(config.domain[1], metric, preferences.colorblind)})"
-			></div>
-			<div class="legend-ticks">
-				<span>≤ {config.format(config.domain[0])}</span><span
-					>≥ {config.format(config.domain[1])}</span
-				>
-			</div>
-			<p>Circle size = students<br />Number = universities in this city</p>
-		</div>
-		<div class="map-instruction">Drag to pan · Ctrl/⌘ + scroll to zoom</div>
+		<div class="map-legend" title="Colors keep the same meaning when you filter. Scores beyond the legend use its end colors.">
+ <strong>Mean · {config.unit}</strong><div class="color-scale" style:background={legendGradient}></div>
+ <div class="legend-ticks"><span>Low ≤ {legendNumber(config.domain[0])}</span><span>{legendNumber((config.domain[0]+config.domain[1])/2)}</span><span>High ≥ {legendNumber(config.domain[1])}</span></div>
+ <div class="map-symbols"><span title="Bigger circle = more students">◯ Students</span><span title="Number = universities in this city"># Universities</span></div>
+ </div>
+		<div class="map-instruction" title="Drag to pan. Hold Ctrl or Command while scrolling to zoom." aria-label="Map controls: drag to pan; Ctrl or Command plus scroll to zoom">ⓘ</div>
 		{#if hover}<div class="map-tooltip" role="tooltip">
 				<strong>{hover.name}</strong><span
 					>{integer(hover.n)} students · {hover.universities.length} universities</span
-				><span>Entry {decimal(hover.entry)} /100 → exit {decimal(hover.pro)} /300</span><span
-					>{config.label}: {config.format(hover[metric])}</span
+				><span
+					>Average {config.label.toLowerCase()}: {config.format(hover[metric])}</span
 				>
 			</div>{/if}
 	</div>
@@ -272,14 +256,14 @@
 				<p class="eyebrow">Selected city</p>
 				<button aria-label="Clear map selection" onclick={reset}>×</button>
 				<h2>{short(city.name)}</h2>
-				<p>{city.universities.length} universities · {integer(city.n)} matching students</p>
+				<p>{city.universities.length} universities · {integer(city.n)} students</p>
 			</div>
 			<div class="city-scores">
 				<div>
-					<small>High school mean</small><strong>{decimal(city.entry)}<small>/100</small></strong>
+					<small>Average entrance</small><strong>{decimal(city.entry)}<small>/100</small></strong>
 				</div>
 				<div>
-					<small>University mean</small><strong>{decimal(city.pro)}<small>/300</small></strong>
+					<small>Average graduation</small><strong>{decimal(city.pro)}<small>/300</small></strong>
 				</div>
 			</div>
 			<p class="list-label">Select a university</p>
@@ -301,11 +285,11 @@
 					<h3>{university.name}</h3>
 					<dl>
 						<div>
-							<dt>High school subject mean</dt>
+							<dt>Average entrance score</dt>
 							<dd>{decimal(university.entry)} /100</dd>
 						</div>
 						<div>
-							<dt>University global mean</dt>
+							<dt>Average graduation score</dt>
 							<dd>{decimal(university.pro)} /300</dd>
 						</div>
 						<div>
@@ -313,7 +297,7 @@
 							<dd>{signed(university.change)}</dd>
 						</div>
 						<div>
-							<dt>Matching records</dt>
+							<dt>Students</dt>
 							<dd>{integer(university.n)}</dd>
 						</div>
 					</dl>
@@ -322,19 +306,17 @@
 						</p>{/if}<button
 						class="primary"
 						onclick={() => onrecords({ university: university.id, city: city.key })}
-						>Read these {integer(university.n)} source records →</button
+						>View {integer(university.n)} records →</button
 					>
 				</div>{:else}<button class="all-records" onclick={() => onrecords({ city: city.key })}
-					>Read all {integer(city.n)} city records →</button
+					>View {integer(city.n)} records →</button
 				>{/if}
 		{:else}<div class="detail-heading">
-				<p class="eyebrow">Choose a place</p>
-				<h2>Where do students study?</h2>
-				<p>
-					Select a circle to reveal the universities behind it, then open their original records.
-				</p>
+				
+				<h2>Choose a city</h2>
+				
 			</div>
-			<p class="list-label">Cities · sorted by matching students</p>
+			<p class="list-label">Cities</p>
 			<div class="city-list">
 				{#each [...summary.cities].sort((a, b) => b.n - a.n) as c}<button
 						aria-label="Select city {c.name}"
@@ -347,20 +329,10 @@
 			</div>{/if}
 	</aside>
 </div>
-<p class="geography-note">
-	Locations represent the city named in the source university label, not exact campuses or students'
-	home locations. Same-city universities are grouped to avoid overlap. Means are student-weighted
-	and use the current filters. Coordinates: <a
-		href="https://www.geonames.org/"
-		target="_blank"
-		rel="noreferrer">GeoNames (CC BY)</a
-	>. Boundaries:
-	<a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer"
-		>Natural Earth (public domain)</a
-	>.
-</p>
+<details class="geography-note"><summary>ⓘ Map help &amp; sources</summary><ul><li>Bigger circle = more students. Number = universities.</li><li>Color shows the average for the students you selected.</li><li>Colors keep the same meaning when you filter.</li><li>Locations show university cities, not exact campuses.</li><li>Places: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>.</li></ul></details>
 
 <style>
+ .map-symbols{display:flex;gap:14px;font-size:.68rem;color:var(--text-2);margin-top:8px}
 	.atlas {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 305px;
@@ -446,13 +418,13 @@
 		background: var(--surface);
 	}
 	.country-label {
-		fill: #b7c7bc;
+		fill: #6c8071;
 		font-weight: 550;
 		letter-spacing: 0.17em;
 		pointer-events: none;
 	}
 	.neighbor-label {
-		fill: #b6bdb5;
+		fill: #7a857a;
 		letter-spacing: 0.1em;
 		pointer-events: none;
 	}
@@ -711,35 +683,13 @@
 	.geography-note a {
 		color: var(--accent);
 	}
-	:global(html[data-colorblind='true']) .map-canvas {
-		--map-land: #e9efec;
-	}
-	:global(html[data-color-scheme='dark']) .map-canvas {
-		--map-water: #172425;
-		--map-land: #2c3e37;
-		--map-neighbor: #2b302d;
-		--map-border: #536458;
-	}
-	@media (prefers-color-scheme: dark) {
-		.map-canvas {
-			--map-water: #172425;
-			--map-land: #2c3e37;
-			--map-neighbor: #2b302d;
-			--map-border: #536458;
-		}
-		.country-label {
-			fill: #526a5e;
-		}
-		.neighbor-label {
-			fill: #657266;
-		}
-		.city-name {
-			fill: #dce5df;
-		}
-		.city-count {
-			fill: #18333e;
-		}
-	}
+
+ .map-canvas {--map-water:#f5f8f7;--map-land:#e7eeea;--map-neighbor:#f0f0e9;--map-border:#b5c5bb;}
+ :global(html[data-theme='dark']) .map-canvas {--map-water:#172425;--map-land:#2c3e37;--map-neighbor:#2b302d;--map-border:#647a6e;}
+ :global(html[data-theme='dark']) .country-label {fill:#92a99c;}
+ :global(html[data-theme='dark']) .neighbor-label {fill:#8d9f94;}
+ :global(html[data-theme='dark']) .city-name {fill:#edf5ef;}
+
 	@media (max-width: 850px) {
 		.atlas {
 			height: auto;

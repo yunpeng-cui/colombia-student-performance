@@ -1,6 +1,7 @@
 <script>
 	import { tick } from 'svelte';
 	import * as d3 from 'd3';
+	import { recordLabels as labels } from '#lib/record-labels.js';
 	import { integer, decimal } from '#lib/cohort-math.js';
 	let { records, sourceColumns } = $props();
 	let columnSet = $state('overview'),
@@ -10,35 +11,7 @@
 		pageSize = $state(15),
 		record = $state(null),
 		dialog;
-	const labels = {
-		RECORD_ROW: 'Source row',
-		UNIVERSITY: 'University',
-		ACADEMIC_PROGRAM: 'Academic program',
-		GENDER: 'Gender',
-		STRATUM: 'Housing stratum',
-		SCHOOL_NAT: 'High school sector',
-		SCHOOL_NAME: 'High school',
-		G_SC: 'University global score /300',
-		PERCENTILE: 'National percentile',
-		MAT_S11: 'High school math /100',
-		CR_S11: 'High school reading /100',
-		CC_S11: 'High school citizenship /100',
-		BIO_S11: 'High school biology /100',
-		ENG_S11: 'High school English /100',
-		QR_PRO: 'Quantitative reasoning percentile',
-		CR_PRO: 'Reading percentile',
-		CC_PRO: 'Citizenship percentile',
-		ENG_PRO: 'English percentile',
-		WC_PRO: 'Writing percentile',
-		FEP_PRO: 'Engineering module /300',
-		REVENUE: 'Household income',
-		EDU_MOTHER: "Mother's education",
-		EDU_FATHER: "Father's education",
-		INTERNET: 'Internet at home',
-		COMPUTER: 'Computer at home',
-		JOB: 'Work status',
-		ENTRY_MEAN: 'Entry subject mean /100 (derived)'
-	};
+
 	const sets = {
 		overview: ['UNIVERSITY', 'ACADEMIC_PROGRAM', 'GENDER', 'STRATUM', 'ENTRY_MEAN', 'G_SC'],
 		entry: [
@@ -117,12 +90,7 @@
 <section class="source-table panel" aria-label="Original source records">
 	<div class="panel-head">
 		<div>
-			<p class="eyebrow">Original workbook / One row per student</p>
-			<h2>Read the source records</h2>
-			<p>
-				{integer(records.length)} matching rows · {sourceColumns.length} original fields. Values are preserved
-				from Excel.
-			</p>
+			<h2>Source records</h2>
 		</div>
 		<button class="download" onclick={download} disabled={!records.length}
 			>Download filtered CSV ↓</button
@@ -142,7 +110,7 @@
 				><option value={15}>15</option><option value={30}>30</option><option value={50}>50</option
 				></select
 			></label
-		><span>Click a column heading to sort. Open a row to inspect all original values.</span>
+		><span title="Click a heading to sort; open a row to inspect every field." tabindex="0" aria-label="Table help: click a heading to sort; open a row to inspect every field.">ⓘ</span>
 	</div>
 	<div class="raw-scroll">
 		<table>
@@ -154,9 +122,7 @@
 						></th
 					>{#each columns as key}<th
 							><button onclick={() => sort(key)}
-								>{labels[key] ?? key}{sortKey === key ? (ascending ? ' ↑' : ' ↓') : ''}<small
-									>{key === 'ENTRY_MEAN' ? 'Five entry subjects ÷ 5' : key}</small
-								></button
+								>{labels[key] ?? key}{sortKey === key ? (ascending ? ' ↑' : ' ↓') : ''}</button
 							></th
 						>{/each}</tr
 				></thead
@@ -204,17 +170,12 @@
 			onclick={() => (page = safePage + 1)}>Next rows →</button
 		>
 	</div>
-	<p class="source-note">
-		Source row is an added display label. The entry subject mean in the overview is derived; all
-		fields in “All original fields” retain their source values. A dash represents an empty source
-		cell. Entry scores and exit percentiles use different scales. “Unnamed: 9” is an empty column in
-		the workbook.
-	</p>
+<details class="source-note"><summary>ⓘ Record help</summary><ul><li>Click a heading to sort. Open a row for more details.</li><li>“—” means the information is missing.</li><li>Entrance and graduation scores use different scales.</li><li>Details use the original recorded values.</li></ul></details>
 </section>
-<dialog bind:this={dialog} onclose={() => (record = null)} aria-label="Complete source record">
+<dialog bind:this={dialog} onclose={() => (record = null)} aria-label="Student details">
 	{#if record}<div class="record-header">
 			<div>
-				<p class="eyebrow">Original source row #{record.source.RECORD_ROW}</p>
+				<p class="eyebrow">Student record #{record.source.RECORD_ROW}</p>
 				<h2>{record.source.UNIVERSITY}</h2>
 				<p>{record.source.ACADEMIC_PROGRAM}</p>
 			</div>
@@ -222,8 +183,8 @@
 		</div>
 		<dl>
 			{#each sourceColumns as key}<div>
-					<dt>{labels[key] ?? key}<small>{key}</small></dt>
-					<dd>{record.source[key] === '' ? '— (empty source cell)' : record.source[key]}</dd>
+					<dt title={key}>{labels[key] ?? key}</dt>
+					<dd>{record.source[key] === '' ? '—' : record.source[key]}</dd>
 				</div>{/each}
 		</dl>{/if}
 </dialog>

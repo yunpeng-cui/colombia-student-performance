@@ -1,0 +1,30 @@
+{
+  "light": {
+    "normal": {
+      "minimumContrast": 3.167,
+      "orderedLuminance": true
+    },
+    "protanopia": {
+      "minimumContrast": 3.214,
+      "orderedLuminance": true
+    },
+    "deuteranopia": {
+      "minimumContrast": 3.14,
+      "orderedLuminance": true
+    }
+  },
+  "dark": {
+    "normal": {
+      "minimumContrast": 3.197,
+      "orderedLuminance": true
+    },
+    "protanopia": {
+      "minimumContrast": 3.209,
+      "orderedLuminance": true
+    },
+    "deuteranopia": {
+      "minimumContrast": 3.191,
+      "orderedLuminance": true
+    }
+  }
+}

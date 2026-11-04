@@ -41,10 +41,11 @@
 
 	/** column (SABER PRO quartile) -> x ; row (SABER 11 quartile, Q4 on top) -> y */
 	const x = (/** @type {number} */ q) => margin.left + (q - 1) * cell;
-	const y = (/** @type {number} */ q) => margin.top + QUARTILES.indexOf(q) * cell;
+	const y = (/** @type {number} */ q) => margin.top + [4,3,2,1].indexOf(q) * cell;
 
 	/** @param {any} c */
 	const share = (c) => (mode === 'row' ? c.shareOfRow : c.shareOfAll);
+ const cellPercent = value => value>0&&value<.01?(value*100).toFixed(1)+'%':fmtPct(value);
 	/** @param {any} c */
 	const fill = (c) => `color-mix(in oklab, ${movementColor(c.from, c.to)} 28%, var(--surface-2))`;
 
@@ -76,14 +77,14 @@
 <div class="wrap">
 	<svg viewBox="0 0 {width} {height}" role="img" aria-label="Quartile transition heatmap">
 		<!-- column axis: SABER PRO -->
-		<text class="axis-title" x={margin.left + 2 * cell} y={14} text-anchor="middle">SABER PRO</text>
+		<text class="axis-title" x={margin.left + 2 * cell} y={14} text-anchor="middle">Graduation</text>
 		{#each [1, 2, 3, 4] as q (q)}
 			<g
 				class="hdr"
 				class:on={active?.kind === 'to' && active.q === q}
 				role="button"
 				tabindex="0"
-				aria-label="Select everyone who ended in SABER PRO Q{q}"
+				aria-label="Select graduation Q{q}"
 				onmouseenter={() => onhover({ kind: 'to', q })}
 				onmouseleave={leave}
 				onclick={() => onselect({ kind: 'to', q })}
@@ -98,15 +99,15 @@
 		<text
 			class="axis-title"
 			transform="translate(12 {margin.top + 2 * cell}) rotate(-90)"
-			text-anchor="middle">SABER 11</text
+			text-anchor="middle">Entrance</text
 		>
-		{#each QUARTILES as q (q)}
+		{#each [4,3,2,1] as q (q)}
 			<g
 				class="hdr"
 				class:on={active?.kind === 'from' && active.q === q}
 				role="button"
 				tabindex="0"
-				aria-label="Select everyone who started in SABER 11 Q{q}"
+				aria-label="Select entrance Q{q}"
 				onmouseenter={() => onhover({ kind: 'from', q })}
 				onmouseleave={leave}
 				onclick={() => onselect({ kind: 'from', q })}
@@ -123,10 +124,11 @@
 			{@const isPinned = pinned?.kind === 'cell' && pinned.from === c.from && pinned.to === c.to}
 			<g
 				class="cell"
+                onfocus={(e)=>enterCell(c,e)} onblur={leave}
 				class:dim={!on}
 				role="button"
 				tabindex="0"
-				aria-label="SABER 11 Q{c.from} to SABER PRO Q{c.to}: {fmtPct(share(c))}, {c.n} students"
+				aria-label="Entrance Q{c.from} to graduation Q{c.to}: {cellPercent(share(c))}, {c.n} students"
 				onmouseenter={(e) => enterCell(c, e)}
 				onmouseleave={leave}
 				onclick={() => onselect({ kind: 'cell', from: c.from, to: c.to })}
@@ -145,7 +147,7 @@
 					class="pct"
 					x={x(c.to) + cell / 2 - gap / 2}
 					y={y(c.from) + cell / 2 + 4}
-					text-anchor="middle">{fmtPct(share(c))}</text
+					text-anchor="middle">{!fromTotals.get(c.from)?'—':cellPercent(share(c))}</text
 				>
 			</g>
 		{/each}
@@ -154,7 +156,7 @@
 	{#if tip}
 		<div class="tip" style:left="{tip.px}px" style:top="{tip.py}px">
 			<strong class="dir {tip.c.dir}">{DIR_ICON[tip.c.dir]} Q{tip.c.from} → Q{tip.c.to}</strong>
-			<span>{fmtInt(tip.c.n)} students · {fmtPct(tip.c.shareOfRow)} of Q{tip.c.from}</span>
+			<span>{fmtInt(tip.c.n)} students · {cellPercent(tip.c.shareOfRow)} of Q{tip.c.from}</span>
 		</div>
 	{/if}
 </div>
@@ -170,7 +172,7 @@
 		font-family: var(--font);
 	}
 	.axis-title {
-		font-size: 12px;
+		font-size: 16px;
 		fill: var(--text-2);
 		font-weight: 600;
 	}
@@ -189,7 +191,7 @@
 		stroke: var(--border);
 	}
 	.hdr text {
-		font-size: 13px;
+		font-size: 16px;
 		fill: var(--text);
 		font-weight: 600;
 	}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { csvParse, autoType } from 'd3';
-import { aggregatePlaces } from '../src/lib/map-data.js';
+import { aggregatePlaces, mapColor, MAP_METRICS } from '../src/lib/map-data.js';
 
 const places = JSON.parse(
 	readFileSync(new URL('../static/data/university-places.json', import.meta.url), 'utf8')
@@ -71,4 +71,18 @@ test('every exported original record reconciles with its compact score row', () 
 		);
 		assert.equal(raw[i]['Unnamed: 9'], '');
 	}
+});
+
+
+test('city score colors span the visible cohort range and keep fixed anchors', () => {
+ for (const clear of [false, true]) {
+  for (const metric of ['pro', 'entry']) {
+   const [lo, hi] = MAP_METRICS[metric].domain;
+   const values = aggregatePlaces(students, places).cities.map(c => c[metric]);
+   assert.notEqual(mapColor(Math.min(...values), metric, clear), mapColor(Math.max(...values), metric, clear));
+   assert.equal(mapColor(lo - 100, metric, clear), mapColor(lo, metric, clear));
+   assert.equal(mapColor(hi + 100, metric, clear), mapColor(hi, metric, clear));
+  }
+ }
+ assert.notEqual(mapColor(160, 'pro', false), mapColor(160, 'pro', true));
 });

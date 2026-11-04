@@ -3,7 +3,6 @@
 	import * as d3 from 'd3';
 	import UniversityMap from './UniversityMap.svelte';
 	import SourceRecordTable from './SourceRecordTable.svelte';
-	import ChartSettings from './ChartSettings.svelte';
 	import { integer } from '#lib/cohort-math.js';
 	let { students, universities } = $props();
 	const defaults = () => ({
@@ -122,12 +121,7 @@
 <div class="explorer atlas-explorer">
 	<header class="explore-header">
 		<div>
-			<p class="eyebrow">Explore the original data</p>
-			<h1>Start with a place.<br /><em>Look at the people.</em></h1>
-			<p>
-				Find a university on the map, filter its students, then read the original records behind the
-				averages.
-			</p>
+			<h1>Explore the students.</h1>
 		</div>
 	</header>
 	<div class="explore-toolbar">
@@ -137,13 +131,13 @@
 				role="tab"
 				aria-selected={view === 'map'}
 				aria-controls="explore-map"
-				onclick={() => (view = 'map')}>University map</button
+				onclick={() => (view = 'map')}>Map</button
 			><button
 				id="tab-records"
 				role="tab"
 				aria-selected={view === 'records'}
 				aria-controls="explore-records"
-				onclick={() => (view = 'records')}>Source records</button
+				onclick={() => (view = 'records')}>Records</button
 			>
 		</div>
 		<button
@@ -160,7 +154,7 @@
 				bind:value={query}
 				oninput={changed}
 			/></label
-		><ChartSettings />
+		>
 	</div>
 	{#if loading}<div class="loading">
 			Loading the university map and 12,411 source records…
@@ -172,7 +166,7 @@
 			<span><strong>{integer(filtered.length)}</strong> students</span><span
 				><strong>{new Set(filtered.map((r) => r.student.uni)).size}</strong> universities</span
 			><span><strong>{cityCount}</strong> cities</span><span class="out-of"
-				>of 12,411 source records</span
+				 title="Full cohort: 12,411 source records">/ 12,411</span
 			>{#if activeCount}<button onclick={reset}>Clear filters ×</button>{/if}
 		</div>
 		<div class="explore-workspace">
@@ -182,10 +176,10 @@
 					aria-label="Filter original records"
 				>
 					<div class="filter-head">
-						<h2>Filter the source records</h2>
+						<h2>Filters</h2>
 						<button aria-label="Close filters" onclick={() => (filtersOpen = false)}>×</button>
 					</div>
-					<p>Every filter updates the map and the record table together.</p>
+					
 					<div class="filter-fields">
 						<label
 							>City<select bind:value={filters.city} onchange={changed}
@@ -311,11 +305,7 @@
 					<SourceRecordTable records={filtered} sourceColumns={places.sourceWorkbookColumns} />
 				</div>{/if}
 		</div>
-		<p class="explore-footnote">
-			The map locates university cities, not high schools. Entry scores describe the students
-			attending each university. The source table exposes the original 45 fields, including the
-			exact academic program, school, household categories and both exams.
-		</p>
+<details class="explore-footnote"><summary>ⓘ Quick help</summary><ul><li>Filters update the map and records together.</li><li>The map shows university cities, not students’ homes.</li><li>Open a record for scores, school and background details.</li></ul></details>
 	{/if}
 </div>
 

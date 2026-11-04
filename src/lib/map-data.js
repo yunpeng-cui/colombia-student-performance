@@ -2,19 +2,19 @@ import * as d3 from 'd3';
 
 export const MAP_METRICS = {
 	pro: {
-		label: 'University exit score',
-		unit: 'SABER PRO · 0–300',
-		domain: [100, 200],
+		label: 'Exit score',
+		unit: 'SABER PRO · /300',
+		domain: [130, 180],
 		format: d3.format('.1f')
 	},
 	entry: {
-		label: 'High school entry score',
-		unit: 'SABER 11 subject mean · 0–100',
-		domain: [40, 80],
+		label: 'Entry score',
+		unit: 'SABER 11 · /100',
+		domain: [45, 70],
 		format: d3.format('.1f')
 	},
 	change: {
-		label: 'Average quartile change',
+		label: 'Quartile change',
 		unit: 'Exit quartile minus entry quartile',
 		domain: [-1, 1],
 		format: d3.format('+.2f')
@@ -60,14 +60,11 @@ export function aggregatePlaces(students, places) {
 	};
 }
 
-export function mapColor(value, metric, colorblind = false) {
-	if (value == null) return '#a3aaa9';
-	const config = MAP_METRICS[metric];
-	if (metric === 'change')
-		return d3
-			.scaleLinear()
-			.domain([-1, 0, 1])
-			.range([colorblind ? '#ca6b28' : '#c8773a', '#e6e5df', colorblind ? '#126b9a' : '#257c61'])
-			.clamp(true)(value);
-	return d3.scaleLinear().domain(config.domain).range(['#bad6df', '#164f69']).clamp(true)(value);
+// Fixed anchors keep colors comparable when master filters change the student subset.
+export function mapColor(value,metric,colorblind=false){
+ if(value==null||!Number.isFinite(value))return '#a3aaa9';
+ const config=MAP_METRICS[metric];
+ if(metric==='change')return d3.scaleLinear().domain([-1,0,1]).range(['#c56a19','#dddddd','#1673a5']).clamp(true)(value);
+ const t=Math.max(0,Math.min(1,(value-config.domain[0])/(config.domain[1]-config.domain[0])));
+ return colorblind?d3.interpolateCividis(t):d3.interpolateViridis(t);
 }

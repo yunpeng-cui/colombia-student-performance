@@ -2,23 +2,21 @@
 	import * as d3 from 'd3';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import StoryJourney from '#lib/components/StoryJourney.svelte';
-	import OriginalStory from '#lib/story2/OriginalStory.svelte';
+	import UnifiedStory from '#lib/components/UnifiedStory.svelte';
 	import Explorer from '#lib/components/Explorer.svelte';
-	import MobilityView from '#lib/components/MobilityView.svelte';
-	import StrataStrings from '#lib/components/StrataStrings.svelte';
-	import SubjectGaps from '#lib/components/SubjectGaps.svelte';
-	import UniversityView from '#lib/components/UniversityView.svelte';
-	import ChartSettings from '#lib/components/ChartSettings.svelte';
-	import { regression, integer } from '#lib/cohort-math.js';
+ import ChartSettings from '#lib/components/ChartSettings.svelte';
+ import MarkDetails from '#lib/components/MarkDetails.svelte';
+ let detail=$state(null);
+	
 	let explorer = $state();
+ let dark = $state(false);
+ function toggleTheme(){dark=!dark;document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('saber-theme',dark?'dark':'light');}catch{}}
+
 	let students = $state([]),
 		universities = $state([]),
 		tab = $state('story'),
 		loading = $state(true),
 		error = $state('');
-	let r = $derived(regression(students).r);
-	let thumbnail = $derived(students.filter((_, i) => i % 83 === 0));
 	async function load() {
 		loading = true;
 		error = '';
@@ -36,17 +34,19 @@
 		}
 	}
 	onMount(() => {
-		if (location.hash.startsWith('#story2')) tab = 'story2';
+        dark = document.documentElement.dataset.theme === 'dark';
+		if (location.hash.startsWith('#story2')) tab = 'story';
 		else if (['#story', '#explore'].includes(location.hash)) tab = location.hash.slice(1);
 		load();
 		const hash = () => {
-			if (location.hash.startsWith('#story2')) tab = 'story2';
+			if (location.hash.startsWith('#story2')) tab = 'story';
 			else if (['#story', '#explore'].includes(location.hash)) tab = location.hash.slice(1);
 		};
 		window.addEventListener('hashchange', hash);
 		return () => window.removeEventListener('hashchange', hash);
 	});
 	function choose(value) {
+		detail=null;
 		tab = value;
 		void goto(`#${value}`, { shallow: true, replace: true, reset: false });
 		window.scrollTo({ top: 0, behavior: 'instant' });
@@ -54,7 +54,7 @@
 	function tabKeys(e) {
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
 			e.preventDefault();
-			const tabs = ['story', 'story2', 'explore'];
+			const tabs = ['story', 'explore'];
 			const direction = e.key === 'ArrowRight' ? 1 : -1;
 			choose(tabs[(tabs.indexOf(tab) + direction + tabs.length) % tabs.length]);
 			e.currentTarget.parentElement.querySelector('[aria-selected="true"]')?.focus();
@@ -92,23 +92,15 @@
 			onkeydown={tabKeys}><span class="tab-number">01</span> The story</button
 		><button
 			role="tab"
-			id="story2-tab"
-			aria-controls="story2-panel"
-			aria-selected={tab === 'story2'}
-			tabindex={tab === 'story2' ? 0 : -1}
-			onclick={() => choose('story2')}
-			onkeydown={tabKeys}><span class="tab-number">02</span> story2</button
-		><button
-			role="tab"
 			id="explore-tab"
 			aria-controls="explore-panel"
 			aria-selected={tab === 'explore'}
 			tabindex={tab === 'explore' ? 0 : -1}
 			onclick={() => choose('explore')}
-			onkeydown={tabKeys}><span class="tab-number">03</span> Explore the data</button
+			onkeydown={tabKeys}><span class="tab-number">02</span> Explore the data</button
 		>
 	</div>
-	<span class="site-meta">COLOMBIA<br />CS1710 · FALL 2026</span>
+	<div class="header-actions"><ChartSettings/><button class="theme-toggle" onclick={toggleTheme} aria-label={`Switch to ${dark ? "light" : "dark"} mode`}>{dark ? "☀ Light" : "☾ Dark"}</button></div>
 </header>
 <main id="main-content">
 	<span id="story"></span><span id="story2"></span><span id="explore"></span>
@@ -121,121 +113,21 @@
 		</div>{:else}
 		<div id="story-panel" role="tabpanel" aria-labelledby="story-tab" hidden={tab !== 'story'}>
 			<section class="hero" id="top">
-				<p class="eyebrow">A data story for engineering program directors</p>
-				<h1>Before the<br /><em>First Lecture.</em></h1>
+				<p class="eyebrow rotating-topic" aria-label="Colombia · Engineering education"><span class="topic-country" aria-hidden="true">Colombia</span><span class="topic-education" aria-hidden="true">Engineering education</span></p>
+				<h1>Before the <em>First Lecture.</em></h1>
 				<div class="hero-bottom">
 					<p>
-						Students from richer areas finish engineering school with higher scores. Much of that
-						difference is already visible <strong>on the day they arrive.</strong>
+						What is associated with university performance—and how much of the gap is already there <strong>before students arrive?</strong>
 					</p>
 					<div class="hero-byline">
-						Yunpeng Cui &amp; Zhuoying Li<br /><span>Harvard CS1710 · Fall 2026</span>
+						Yunpeng Cui &amp; Zhuoying Li
 					</div>
 				</div>
+                <p class="scroll-hint">Scroll down to follow the story <span aria-hidden="true">↓</span></p>
 			</section>
-			<div class="intro-stats" aria-label="Cohort overview">
-				<div class="stat-card">
-					<span class="stat-label">THE PEOPLE</span><strong>{integer(students.length)}</strong><span
-						>engineering students<br />linked across two national exams</span
-					>
-					<div class="dot-texture" aria-hidden="true">
-						{#each Array(48) as _, i}<i style:opacity={0.25 + (i % 6) * 0.12}></i>{/each}
-					</div>
-				</div>
-				<div class="stat-card">
-					<span class="stat-label">THE INSTITUTIONS</span><strong>{universities.length}</strong
-					><span>universities<br />with different starting points</span>
-					<div class="mini-columns" aria-hidden="true">
-						{#each [20, 38, 27, 55, 45, 80, 62, 90, 48, 68, 36, 22] as h}<i style:height="{h}%"
-							></i>{/each}
-					</div>
-				</div>
-				<div class="stat-card correlation">
-					<span class="stat-label">THE CONNECTION</span>
-					<div class="r-summary">
-						<strong><small>r =</small> {r?.toFixed(2)}</strong><svg
-							viewBox="0 0 125 75"
-							role="img"
-							aria-label="Mini scatterplot showing the positive association between entry and exit scores"
-							>{#each thumbnail as d}<circle
-									cx={Math.max(5, Math.min(120, ((d.s11 / 5 - 20) / 80) * 120))}
-									cy={Math.max(5, Math.min(70, 72 - ((d.pro - 60) / 200) * 70))}
-									r="1.2"
-								/>{/each}</svg
-						>
-					</div>
-					<span>A strong link between<br />entry and exit performance</span>
-					<div class="correlation-scale">
-						<i style:left="{(((r ?? 0) + 1) / 2) * 100}%"></i>
-					</div>
-					<div class="scale-labels">
-						<span>−1</span><span>No link · 0</span><span>+1</span>
-					</div>
-				</div>
-			</div>
-			<div class="story-intro">
-				<span>Follow the story</span><span>Setting → Rising insight → Aha moment → Action</span
-				><span>Scroll ↓</span>
-			</div>
-			<StoryJourney {students} onexplore={() => choose('explore')} />
-			<section class="chapter-section" id="mobility">
-				<div class="section-intro">
-					<p class="eyebrow">Follow the paths</p>
-					<h2>Four starting points.<br />Sixteen possible journeys.</h2>
-					<p>
-						Trace a ribbon or select a cell to connect the same group in both views. Q1 comes first,
-						Q4 last. A darker ribbon means a larger change in quartile.
-					</p>
-				</div>
-				<div class="panel"><MobilityView {students} /></div>
-			</section>
-			<section class="chapter-section" id="strata">
-				<div class="section-intro">
-					<p class="eyebrow">The gap, step by step</p>
-					<h2>Change the comparison.<br />See what changes.</h2>
-					<p>
-						Add the exit exam, then split by starting quartile. Hover or pin a stratum to follow it
-						across rows.
-					</p>
-				</div>
-				<div class="panel">
-					<div class="panel-head">
-						<div><h3>From the overall gap to a shared starting point</h3></div>
-						<ChartSettings />
-					</div>
-					<StrataStrings {students} />
-				</div>
-			</section>
-			<section class="chapter-section" id="deeper">
-				<div class="section-intro">
-					<p class="eyebrow">Deeper insights</p>
-					<h2>Some differences<br />deserve a closer look.</h2>
-					<p>
-						Subject averages can hide a persistent gap. Universities with similar intake can finish
-						differently. Use these views to ask more specific questions.
-					</p>
-				</div>
-				<SubjectGaps {students} /><UniversityView
-					{students}
-					{universities}
-					onexplore={(id) => {
-						explorer?.selectUniversity(id);
-						choose('explore');
-					}}
-				/>
-			</section>
-			<section class="closing">
-				<p class="eyebrow">Your next question</p>
-				<h2>What does your<br /><em>starting line</em> look like?</h2>
-				<p>
-					Choose a university, inspect individual paths, and compare the students behind the
-					averages.
-				</p>
-				<button class="primary" onclick={() => choose('explore')}>Explore the data →</button>
-			</section>
-		</div>
-		<div id="story2-panel" role="tabpanel" aria-labelledby="story2-tab" hidden={tab !== 'story2'}>
-			<OriginalStory />
+
+            <UnifiedStory {students} {universities} onexplore={() => choose('explore')} oninspect={(value)=>detail=value} detailOpen={!!detail}/>
+
 		</div>
 		<div
 			id="explore-panel"
@@ -249,26 +141,33 @@
 	<footer hidden={tab === 'story2'}>
 		<div class="footer-title">Before the First Lecture</div>
 		<div>
-			<strong>About the data</strong>
+			<details><summary>Data &amp; methods</summary>
 			<p>
 				Delahoz-Dominguez, Zuluaga &amp; Fontalvo-Herrera (2020). Dataset of academic performance
 				evolution for engineering students. <em>Data in Brief</em>, 30, 105537.
 				<a href="https://data.mendeley.com/datasets/83tcx8psxv/1" target="_blank" rel="noreferrer"
 					>Source dataset ↗</a
 				>
-			</p>
-			<p>
-				One row per student. SABER 11 total is the sum of five subjects; entry averages divide it by
-				five. Quartiles are computed within this cohort and are close to, but not exactly, 25%
-				because tied scores stay together. Fourteen records lack housing stratum. Small groups are
-				identified where relevant. These observational comparisons describe associations.
-			</p>
-			<p>Yunpeng Cui &amp; Zhuoying Li · Harvard CS1710, Fall 2026</p>
+			</p><ul><li>Each record is one student.</li><li>Entrance score = average of five subjects.</li><li>Q1–Q4 split students into four score groups; ties stay together.</li><li>14 students have no recorded stratum.</li><li>Patterns do not prove cause and effect.</li></ul>
+			<p>Yunpeng Cui &amp; Zhuoying Li · Harvard CS1710, Fall 2026</p></details>
 		</div>
 	</footer>
 </main>
+<MarkDetails {detail} {universities} onclose={()=>detail=null}/>
 
 <style>
+ .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+
+ .rotating-topic{display:grid;width:max-content;min-width:26ch;overflow:hidden;line-height:1.6}
+ .rotating-topic span{grid-area:1/1;animation:rotate-topic 4s infinite}
+ .topic-education{animation-delay:-2s!important}
+ @keyframes rotate-topic{0%,42%{opacity:1;transform:translateY(0)}48%,92%{opacity:0;transform:translateY(-10px)}93%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+ @media(prefers-reduced-motion:reduce){.rotating-topic span{animation:none!important}.topic-education{display:none}}
+ :global(html[data-reduced-motion='true']) .rotating-topic span{animation:none!important}
+ :global(html[data-reduced-motion='true']) .topic-education{display:none}
+
+ .scroll-hint{display:flex;align-items:center;gap:12px;font-size:.78rem;color:var(--accent);margin:26px 0 0}.scroll-hint span{font-size:1.2rem;}
 	:global(:root) {
 		--site-header-height: 82px;
 	}
@@ -363,27 +262,20 @@
 		opacity: 0.6;
 		margin-right: 7px;
 	}
-	.site-meta {
-		font-size: 0.59rem;
-		letter-spacing: 0.1em;
-		text-align: right;
-		line-height: 1.8;
-		color: var(--text-3);
-	}
 	main {
 		max-width: 1260px;
 		margin: 0 auto;
 		padding: 0 40px;
 	}
 	.hero {
-		padding: 85px 0 45px;
+		padding: 55px 0 35px;
 		border-bottom: 1px solid var(--border);
 	}
 	.hero h1 {
 		font-family: Georgia, 'Times New Roman', serif;
 		font-weight: 400;
 		letter-spacing: -0.06em;
-		font-size: clamp(3.8rem, 8vw, 7.1rem);
+		font-size: clamp(2.3rem, 6.2vw, 5.2rem);
 		line-height: 0.98;
 		margin: 26px 0 35px;
 	}
@@ -416,171 +308,6 @@
 	}
 	.hero-byline span {
 		color: var(--text-3);
-	}
-	.intro-stats {
-		display: grid;
-		grid-template-columns: 1fr 1fr 1.2fr;
-		border-bottom: 1px solid var(--border);
-		padding: 32px 0;
-		gap: 35px;
-	}
-	.stat-card {
-		position: relative;
-		display: grid;
-		gap: 13px;
-		overflow: hidden;
-	}
-	.stat-card + .stat-card {
-		border-left: 1px solid var(--border);
-		padding-left: 35px;
-	}
-	.stat-label {
-		font-size: 0.6rem;
-		letter-spacing: 0.13em;
-		color: var(--text-3);
-	}
-	.stat-card > strong,
-	.r-summary > strong {
-		font-family: Georgia, serif;
-		font-size: 2.8rem;
-		line-height: 1;
-		font-weight: 400;
-		color: var(--accent);
-		letter-spacing: -0.045em;
-	}
-	.stat-card > span:last-of-type {
-		font-size: 0.76rem;
-		line-height: 1.55;
-		color: var(--text-2);
-	}
-	.dot-texture {
-		display: grid;
-		grid-template-columns: repeat(8, 4px);
-		gap: 5px;
-		position: absolute;
-		right: 7px;
-		bottom: 7px;
-	}
-	.dot-texture i {
-		height: 4px;
-		width: 4px;
-		background: var(--accent);
-		border-radius: 50%;
-	}
-	.mini-columns {
-		display: flex;
-		align-items: end;
-		height: 37px;
-		gap: 3px;
-		position: absolute;
-		right: 0;
-		bottom: 6px;
-		opacity: 0.45;
-	}
-	.mini-columns i {
-		width: 4px;
-		background: var(--accent);
-		border-radius: 1px;
-	}
-	.r-summary {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-	}
-	.r-summary small {
-		font-size: 1.3rem;
-		font-style: italic;
-	}
-	.r-summary svg {
-		width: 100px;
-		height: 60px;
-		position: absolute;
-		right: 0;
-		top: 23px;
-		opacity: 0.5;
-		fill: var(--accent);
-	}
-	.correlation-scale {
-		height: 3px;
-		background: linear-gradient(90deg, var(--border), var(--surface-2) 50%, var(--accent));
-		margin-top: 4px;
-		position: relative;
-	}
-	.correlation-scale i {
-		position: absolute;
-		top: -3px;
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: var(--accent);
-		border: 2px solid var(--surface);
-		transform: translateX(-50%);
-	}
-	.scale-labels {
-		display: flex;
-		justify-content: space-between;
-		font-size: 0.56rem;
-		color: var(--text-3);
-		margin-top: -7px;
-	}
-	.story-intro {
-		display: flex;
-		justify-content: space-between;
-		gap: 14px;
-		color: var(--text-3);
-		font-size: 0.65rem;
-		margin: 28px 0 0;
-	}
-	.story-intro > span:first-child {
-		color: var(--accent);
-		font-weight: 600;
-	}
-	.chapter-section {
-		padding: 80px 0 0;
-		display: grid;
-		gap: 28px;
-		border-top: 1px solid var(--border);
-		margin-top: 65px;
-		scroll-margin-top: 100px;
-	}
-	.section-intro {
-		max-width: 680px;
-	}
-	.section-intro h2,
-	.closing h2 {
-		font-family: Georgia, serif;
-		font-weight: 400;
-		font-size: clamp(2.3rem, 4.6vw, 3.6rem);
-		line-height: 1.1;
-		letter-spacing: -0.04em;
-		margin: 15px 0 22px;
-	}
-	.section-intro > p:last-child {
-		font-size: 0.96rem;
-		line-height: 1.8;
-		color: var(--text-2);
-		max-width: 590px;
-	}
-	.closing {
-		margin: 80px 0;
-		padding: 70px 0;
-		border-top: 1px solid var(--border);
-		text-align: center;
-	}
-	.closing h2 em {
-		color: var(--accent);
-	}
-	.closing > p:not(.eyebrow) {
-		max-width: 500px;
-		margin: 20px auto;
-		color: var(--text-2);
-		line-height: 1.7;
-	}
-	.closing button {
-		margin-top: 14px;
-		padding: 13px 22px;
-		font-size: 0.83rem;
 	}
 	footer {
 		border-top: 1px solid var(--border);
@@ -619,9 +346,6 @@
 			padding: 12px 16px;
 			gap: 10px;
 		}
-		.site-meta {
-			display: none;
-		}
 		.mode-tabs button {
 			padding: 9px 11px;
 			font-size: 0.71rem;
@@ -645,7 +369,7 @@
 			padding: 50px 0 30px;
 		}
 		.hero h1 {
-			font-size: clamp(3.4rem, 12vw, 6rem);
+			font-size: clamp(2.1rem, 6.2vw, 3.8rem);
 			margin: 25px 0;
 		}
 		.hero-bottom {
@@ -658,59 +382,6 @@
 			margin-top: 22px;
 			font-size: 0.66rem;
 		}
-		.intro-stats {
-			gap: 18px;
-			grid-template-columns: 1fr 1fr;
-			padding: 24px 0;
-		}
-		.stat-card + .stat-card {
-			padding-left: 18px;
-		}
-		.stat-card.correlation {
-			grid-column: 1/-1;
-			border-left: 0;
-			border-top: 1px solid var(--border);
-			padding: 22px 0 0;
-			margin-top: 5px;
-			grid-template-columns: 1fr 1fr;
-		}
-		.correlation .stat-label {
-			grid-column: 1/-1;
-		}
-		.correlation .r-summary svg {
-			display: none;
-		}
-		.correlation .r-summary strong {
-			font-size: 2.4rem;
-		}
-		.correlation-scale,
-		.scale-labels {
-			grid-column: 1/-1;
-		}
-		.stat-card > strong {
-			font-size: 2.2rem;
-		}
-		.stat-card > span:last-of-type {
-			font-size: 0.69rem;
-		}
-		.mini-columns,
-		.dot-texture {
-			display: none;
-		}
-		.story-intro {
-			font-size: 0.6rem;
-			margin: 22px 0 30px;
-		}
-		.story-intro > span:nth-child(2) {
-			display: none;
-		}
-		.chapter-section {
-			padding-top: 45px;
-			margin-top: 45px;
-		}
-		.closing {
-			padding: 40px 0;
-		}
 		footer {
 			grid-template-columns: 1fr;
 			gap: 15px;
@@ -719,4 +390,5 @@
 			font-size: 0.59rem;
 		}
 	}
+ @media(max-width:650px){:global(:root){--site-header-height:118px}.site-header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px}.wordmark{grid-row:1;grid-column:1}.mode-tabs{grid-row:1;grid-column:2;justify-self:end;max-width:100%}.header-actions{grid-row:2;grid-column:1/-1;justify-content:flex-end;gap:14px}.theme-toggle{font-size:.72rem;padding:7px}}
 </style>

@@ -24,6 +24,7 @@
 </script>
 
 <svelte:head>
+ <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('saber-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}})();</script>
 	<link rel="icon" href={favicon} />
 	<title>From SABER 11 to SABER PRO</title>
 </svelte:head>
@@ -33,6 +34,9 @@
 <style>
 	:global(:root) {
 		--accent: #215f74;
+        --chart-accent: var(--accent);
+        --chart-muted: var(--same);
+        --on-accent: #ffffff;
 		--up-1: #74bda0;
 		--up-2: #298466;
 		--up-3: #06543d;
@@ -45,7 +49,7 @@
 		--border: #dcdbd5;
 		--text: #1b1b1a;
 		--text-2: #52514e;
-		--text-3: #807f7a;
+		--text-3: #686761;
 		--up: #1a9e6e;
 		--down: #e0731f;
 		--same: #9a9993;
@@ -53,23 +57,24 @@
 		--group-a: #2a78d6;
 		--group-b: #c2408a;
 		/* housing strata 1 (lowest) to 6 (highest): one hue, light to dark */
-		--s1: #b3d0f0;
-		--s2: #86b4e6;
-		--s3: #5a96d8;
-		--s4: #3479c4;
-		--s5: #205ea3;
+		--s1: #6d9ccc;
+		--s2: #528cc5;
+		--s3: #397cb5;
+		--s4: #28699f;
+		--s5: #1e5689;
 		--s6: #15427a;
 		--font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	}
-	@media (prefers-color-scheme: dark) {
-		:global(:root) {
+	:global(:root[data-theme='dark']) {
 			color-scheme: dark;
+            --accent: #8bcddd;
+            --on-accent: #142629;
 			--surface: #1a1a19;
 			--surface-2: #252523;
 			--border: #3a3a37;
 			--text: #f0efec;
 			--text-2: #c3c2b7;
-			--text-3: #8f8e88;
+			--text-3: #b1b0a9;
 			--up: #22a978;
 			--down: #e27a2a;
 			--same: #75746f;
@@ -77,14 +82,13 @@
 			--group-a: #3987e5;
 			--group-b: #d55181;
 			/* dark mode: low strata recede into the surface, high strata get brighter */
-			--s1: #2d5486;
-			--s2: #3a6ca8;
-			--s3: #5288c6;
-			--s4: #74a5de;
-			--s5: #9cc2ee;
+			--s1: #6695cf;
+			--s2: #7aa6d7;
+			--s3: #8db6e3;
+			--s4: #a2c6ed;
+			--s5: #b6d3f1;
 			--s6: #cae0f8;
 		}
-	}
 	:global(body) {
 		margin: 0;
 		background: var(--surface);
@@ -166,7 +170,7 @@
 	}
 	:global(.primary) {
 		background: var(--accent);
-		color: white;
+		color: var(--on-accent);
 		border-color: var(--accent);
 	}
 	:global(.empty-state) {
@@ -241,18 +245,31 @@
 		border-radius: 20px;
 		color: var(--text-2);
 	}
-	:global(html[data-colorblind='true']) {
-		--up: #0072b2;
-		--up-1: #77bbdf;
-		--up-2: #237caf;
-		--up-3: #003e68;
-		--down: #d55e00;
-		--down-1: #e8b47a;
-		--down-2: #c77527;
-		--down-3: #913c00;
-		--group-a: #0072b2;
-		--group-b: #cc79a7;
-	}
+
+ :global(:root[data-colorblind='true']) {
+  /* Ordered strata: six samples from d3.interpolateCividis, with theme-specific contrast bounds. */
+  --chart-accent:#a84300;
+  --chart-muted:#797979;
+  --s1:#002962; --s2:#1d3d6e; --s3:#43516d; --s4:#64656f; --s5:#7d7a74; --s6:#948f78;
+  --group-a:#0072b2; --group-b:#b34600;
+  --up:#0072b2; --up-1:#64a6cd; --up-2:#237caf; --up-3:#003e68;
+  --down:#b34600; --down-1:#e8b47a; --down-2:#b46a22; --down-3:#913c00;
+  --map-access-low:#ad96c4; --map-access-high:#45216d;
+  --map-access-negative:#ae4d00; --map-access-neutral:#b3b3b3; --map-access-positive:#006caa;
+  --map-dot-outline:#45216d;
+ }
+ :global(:root[data-theme='dark'][data-colorblind='true']) {
+  --chart-accent:#ffbc71;
+  --chart-muted:#a8a8a8;
+  --s1:#696970; --s2:#817d75; --s3:#999378; --s4:#b5aa73; --s5:#d7c363; --s6:#f6dd4c;
+  --group-a:#56b4e9; --group-b:#ffbc71;
+  --up:#56b4e9; --up-1:#9cd8f4; --up-2:#56b4e9; --up-3:#308fc8;
+  --down:#ffbc71; --down-1:#ffe1b5; --down-2:#ffbc71; --down-3:#ed9448;
+  --map-access-low:#9e84be; --map-access-high:#f1e6ff;
+  --map-access-negative:#ffbc71; --map-access-neutral:#8f8f8f; --map-access-positive:#70c7f0;
+  --map-dot-outline:#e6d6f5;
+ }
+
 	:global(html[data-reduced-motion='true']) {
 		scroll-behavior: auto;
 	}
