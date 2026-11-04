@@ -13,7 +13,7 @@
 		dialog;
 
 	const sets = {
-		overview: ['UNIVERSITY', 'ACADEMIC_PROGRAM', 'GENDER', 'STRATUM', 'ENTRY_MEAN', 'G_SC'],
+		overview: ['UNIVERSITY', 'ACADEMIC_PROGRAM', 'GENDER', 'STRATUM', 'ENTRY_MEAN', 'ENTRY_Q', 'G_SC', 'EXIT_Q'],
 		entry: [
 			'MAT_S11',
 			'CR_S11',
@@ -49,7 +49,12 @@
 		all: []
 	};
 	let columns = $derived(columnSet === 'all' ? sourceColumns : sets[columnSet]);
-	const value = (r, k) => (k === 'ENTRY_MEAN' ? decimal(r.student.s11 / 5) : (r.source[k] ?? ''));
+	// Quartiles are cohort quartiles (same cut points as the story), so the two exams compare on one scale.
+	const value = (r, k) =>
+		k === 'ENTRY_MEAN' ? decimal(r.student.s11 / 5)
+		: k === 'ENTRY_Q' ? `Q${r.student.q11}`
+		: k === 'EXIT_Q' ? `Q${r.student.qpro}`
+		: (r.source[k] ?? '');
 	let sorted = $derived(
 		records.slice().sort((a, b) => {
 			const va = value(a, sortKey),

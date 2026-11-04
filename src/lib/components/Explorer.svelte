@@ -14,6 +14,8 @@
 		stratum: 'all',
 		internet: 'all',
 		income: 'all',
+		entryQ: 'all',
+		exitQ: 'all',
 		entryMin: '',
 		entryMax: '',
 		exitMin: '',
@@ -55,6 +57,8 @@
 					(filters.stratum === 'unknown' ? d.stratum == null : d.stratum === +filters.stratum)) &&
 				(filters.internet === 'all' || s.INTERNET === filters.internet) &&
 				(filters.income === 'all' || s.REVENUE === filters.income) &&
+				(filters.entryQ === 'all' || d.q11 === +filters.entryQ) &&
+				(filters.exitQ === 'all' || d.qpro === +filters.exitQ) &&
 				(noBound(filters.entryMin) || d.s11 / 5 >= +filters.entryMin) &&
 				(noBound(filters.entryMax) || d.s11 / 5 <= +filters.entryMax) &&
 				(noBound(filters.exitMin) || d.pro >= +filters.exitMin) &&
@@ -226,6 +230,20 @@
 							></label
 						>
 						<fieldset>
+							<legend>Cohort quartile (Q1 bottom quarter, Q4 top)</legend>
+							<div class="filter-pair">
+								<label
+									>Entrance<select bind:value={filters.entryQ} onchange={changed}
+										><option value="all">All</option>{#each [1, 2, 3, 4] as q}<option value={String(q)}>Q{q}</option>{/each}</select
+									></label
+								><label
+									>Graduation<select bind:value={filters.exitQ} onchange={changed}
+										><option value="all">All</option>{#each [1, 2, 3, 4] as q}<option value={String(q)}>Q{q}</option>{/each}</select
+									></label
+								>
+							</div>
+						</fieldset>
+						<fieldset>
 							<legend>Entry subject mean /100</legend>
 							<div class="filter-pair">
 								<label
@@ -305,7 +323,7 @@
 					<SourceRecordTable records={filtered} sourceColumns={places.sourceWorkbookColumns} />
 				</div>{/if}
 		</div>
-<details class="explore-footnote"><summary>ⓘ Quick help</summary><ul><li>Filters update the map and records together.</li><li>The map shows university cities, not students’ homes.</li><li>Open a record for scores, school and background details.</li></ul></details>
+<details class="explore-footnote"><summary>ⓘ Quick help</summary><ul><li>Filters update the map and records together.</li><li>Quartiles put both exams on one scale: Q1 is the bottom quarter of this cohort, Q4 the top.</li><li>The map shows university cities, not students’ homes.</li><li>Open a record for scores, school and background details.</li></ul></details>
 	{/if}
 </div>
 

@@ -34,7 +34,9 @@ export function aggregatePlaces(students, places) {
 				n: rows.length,
 				pro: d3.mean(rows, (d) => d.pro),
 				entry: d3.mean(rows, (d) => d.s11 / 5),
-				change: d3.mean(rows, (d) => d.qpro - d.q11)
+				change: d3.mean(rows, (d) => d.qpro - d.q11),
+				q11: d3.mean(rows, (d) => d.q11),
+				qpro: d3.mean(rows, (d) => d.qpro)
 			};
 		}
 	);
@@ -52,7 +54,9 @@ export function aggregatePlaces(students, places) {
 					universities: members,
 					pro: weighted('pro'),
 					entry: weighted('entry'),
-					change: weighted('change')
+					change: weighted('change'),
+					q11: weighted('q11'),
+					qpro: weighted('qpro')
 				};
 			})
 			.filter((city) => city.n > 0),

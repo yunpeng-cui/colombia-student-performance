@@ -25,5 +25,7 @@ export const recordLabels = {
 		INTERNET: 'Internet at home',
 		COMPUTER: 'Computer at home',
 		JOB: 'Work status',
-		ENTRY_MEAN: 'Entry subject mean /100 (derived)'
+		ENTRY_MEAN: 'Entry subject mean /100 (derived)',
+		ENTRY_Q: 'Entrance quartile (derived)',
+		EXIT_Q: 'Graduation quartile (derived)'
 	};

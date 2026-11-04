@@ -260,10 +260,10 @@
 			</div>
 			<div class="city-scores">
 				<div>
-					<small>Average entrance</small><strong>{decimal(city.entry)}<small>/100</small></strong>
+					<small>Average entrance</small><strong>{decimal(city.entry)}<small>/100</small></strong><small>quartile {decimal(city.q11)}</small>
 				</div>
 				<div>
-					<small>Average graduation</small><strong>{decimal(city.pro)}<small>/300</small></strong>
+					<small>Average graduation</small><strong>{decimal(city.pro)}<small>/300</small></strong><small>quartile {decimal(city.qpro)}</small>
 				</div>
 			</div>
 			<p class="list-label">Select a university</p>
@@ -286,11 +286,11 @@
 					<dl>
 						<div>
 							<dt>Average entrance score</dt>
-							<dd>{decimal(university.entry)} /100</dd>
+							<dd>{decimal(university.entry)} /100 · quartile {decimal(university.q11)}</dd>
 						</div>
 						<div>
 							<dt>Average graduation score</dt>
-							<dd>{decimal(university.pro)} /300</dd>
+							<dd>{decimal(university.pro)} /300 · quartile {decimal(university.qpro)}</dd>
 						</div>
 						<div>
 							<dt>Average quartile change</dt>
