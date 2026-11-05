@@ -1,8 +1,10 @@
-# From SABER 11 to SABER PRO
+# Before the First Lecture · SABER 11 to SABER PRO
 
 CS1710 final project (Yunpeng Cui, Zhuoying Li). Interactive visualizations of how 12,411
 Colombian engineering students move between the high school exit exam (SABER 11) and the
-university exit exam (SABER PRO).
+university exit exam (SABER PRO). The story asks how much of the graduation-score gap
+between housing strata was already present at university entrance. Comparisons are
+descriptive associations, not causal estimates.
 
 ## Stack
 
@@ -12,17 +14,18 @@ university exit exam (SABER PRO).
 
 ## Setup
 
-Use Node 22 (`nvm use` reads `.nvmrc`). The system's Node 16 is too old for Vite 8.
+Use Node 22 (`nvm use` reads `.nvmrc`). Node 16 is too old for this stack.
 
 ```sh
 nvm use
 npm install          # web dependencies
-uv sync              # python dependencies (pandas, openpyxl)
+uv sync              # optional: Python dependencies for regenerating data
 ```
 
 ## Data
 
-The raw file is **not committed**. Put it at `data/data_academic_performance.xlsx`
+The committed static exports are sufficient to run the site; Python and the raw workbook
+are only needed to regenerate them. The raw file is **not committed**. Put it at `data/data_academic_performance.xlsx`
 (source: [Mendeley Data](https://data.mendeley.com/datasets/83tcx8psxv/1)), then run:
 
 ```sh
@@ -42,7 +45,7 @@ This writes `static/data/students.csv` (committed, about 930 KB), which the site
 | `mat11` `cr11` `cc11` `bio11` `eng11` | SABER 11 subjects (0 to 100) |
 | `qr` `cr` `cc` `eng` `wc` `fep` | SABER PRO modules (national percentiles; `fep` on 0 to 300) |
 
-Design drafts for views not built yet: `uv run --with matplotlib scripts/draft_figures.py`
+Archived design drafts can be regenerated with: `uv run --with matplotlib scripts/draft_figures.py`
 writes `static/drafts/*.png`.
 
 ## Develop
@@ -51,32 +54,130 @@ writes `static/drafts/*.png`.
 npm run dev          # http://localhost:5173
 npm run build        # production build
 npm run preview      # serve the build
-npm test             # numerical checks for correlation, residuals, gaps, and quartile paths
+npm test             # data/analysis checks: OLS, grouped dots, quartile paths, map joins
 ```
 
 ## Pages
 
 | Route | What |
 |---|---|
-| `/#story` | Animated scroll story: setting, quartile mobility, housing strata, shared starting points, action. Followed by interactive flow, subject-gap, and university views. |
-| `/#story2` | Original narrative and chart forms, with scroll entrances, a sticky strata comparison driven by the original three text steps, and colorblind-friendly settings. |
-| `/#explore` | University city map with zoom, pan, linked detail cards and filters; the full original source-record table with sorting, column groups and CSV export. |
-| `/prototype-1` | Quartile mobility: linked transition heatmap + quartile belt (Q3.1.3) |
-| `/prototype-2` | Compare two groups: two belts linked through a difference heatmap |
+| `/` or `/#story` | The active seven-chapter scroll story, with numbered chapter navigation and a sticky graphic. |
+| `/#story2` | Compatibility hash that opens the same unified story; no separate original-story tab. |
+| `/#explore` | University-city map and original source-record table, with shared search and filters. |
+| `/prototype-1` | Earlier quartile-mobility prototype: linked transition heatmap, quartile belt and movement summary. |
+| `/prototype-2` | Earlier two-group comparison prototype: two quartile belts linked through a difference heatmap. |
 
-### Interaction and interpretation
+### The story
 
-* `The story` retains the newer animated story. `story2` preserves the original wording, chart forms, quartile order and chart types. Its chapter entrances animate on scroll. The original strata chart stays beside its original three explanations and changes stage as each explanation reaches the viewport; Back/Next buttons remain available.
-* `story2` and Explore share chart settings: blue/orange colorblind mode, reduced animation, and the system reduced-motion preference. The subject-gap, university-score, and incoming-class figures are live SVG charts with hover/focus details and filters, replacing the visible PNG placeholders and Draft labels. Original design images remain archived unchanged. The frozen pre-animation story is retained in `src/lib/story2/OriginalStorySnapshot.svelte`.
-* Explore now has two views: **University map** and **Source records**. The old chart-based explorer source is retained in `src/lib/components/ExplorerLegacy.svelte`, but it is no longer the active exploration interface.
-* Map circles represent cities named in the source university labels. Each of the 134 university labels joins to one of 35 uniquely matched Colombian GeoNames populated places. They are city coordinates, not precise campus locations or students' home/school locations. Same-city universities share a circle; select a city to reveal its university list and open a university's source records.
-* Change the map's color metric between entry mean, exit mean, and average cohort-quartile change. Circle size indicates matching students; labels inside circles count universities. Map means weight each student equally, rather than weighting each university equally. Small groups remain visible and are identified in their details.
-* The map supports drag to pan, zoom buttons, Ctrl/Command + wheel zoom, city search/list selection, and keyboard activation of markers. The Filter panel applies city, university, exact source academic program, gender, housing stratum, high school sector, entry/exit ranges, internet and source income categories to both map and table.
-* The source table has all **12,411 rows and 45 original Excel fields**, plus a display row number. Readable column groups, sortable headers, pagination, full-record dialogs and filtered CSV export are available. Original category strings, candidate codes and scores are retained. The overview's entry subject mean is explicitly marked as derived. The empty `Unnamed: 9` source column remains available in the all-fields view.
-* The full raw workbook is unchanged. Every exported original exit score and five-subject entry total is checked against the original committed compact data, row by row. Existing quartile definitions and analytical calculations are unchanged.
-* Source data and coordinates are bundled locally; the browser does not send student records to a map provider.
+The main page renders `src/lib/components/UnifiedStory.svelte`. Visitors can scroll or
+use its seven numbered chapter buttons:
 
-### Geography and source export
+1. **Student paths:** cohort-quartile transition matrix and ribbons, linked by hover and
+   click selection, with school type, stratum, gender and program filters.
+2. **Exit scores:** graduation-score distributions and housing-stratum means.
+3. **Entrance scores:** the same grouped marks move to the entrance-score axis.
+4. **Similar entrants:** entrance-adjusted exit scores and the observed versus adjusted
+   stratum 6–1 gap (29.2 → 1.6 points for the full cohort).
+5. **Bead strings:** three internal steps compare entry, exit and exit scores split by
+   entrance quartile. Hover or pin a stratum to link its beads across rows.
+6. **School sectors:** observed versus adjusted exit means by stratum, with public/private
+   high-school comparisons and a school-type selector.
+7. **Early support:** an incoming-class strip plot with university/program filters,
+   entrance-quartile highlighting, student details and a link to Explore.
+
+Interpretation and interaction details:
+
+* Quartiles are computed separately for each exam within the full cohort. Tied scores
+  stay together, so groups are close to, rather than exactly, 25%. Filters preserve the
+  original quartile assignments. Quartile movement describes relative rank, not learning gain.
+* Chapter 1 filters change only the path cohort, its matrix, ribbons and movement summary.
+  Later stratum scenes use the full cohort. Hover previews a path; click pins it; Escape
+  or the clear control removes the selection. A pinned path also highlights matching
+  grouped dots in the later score scenes without changing their full-cohort averages.
+* Chapters 2–4 use 1,241 aggregate dots covering all 12,411 students. Each dot represents
+  a small group with the same quartile path and stratum and sits at its average scores.
+  Clicking opens one real example student's details. In the incoming-class view, each
+  dot represents one student.
+* `src/lib/adjustment.js` fits OLS with continuous entrance score and categorical stratum
+  indicators. Adjusted means compare groups at a common entrance score. School-sector
+  comparisons use separate sector models. These comparisons do not establish causation.
+* Most entrance axes display the five-subject mean (`s11 / 5`, out of 100); the exit global
+  score is out of 300. Bead positions standardize each exam separately; their entrance
+  point labels use the five-subject total. Raw entrance and exit scores are not directly
+  comparable as a score difference.
+* Fourteen unknown-stratum records remain in cohort totals but are excluded from stratum
+  averages and models. Beads with fewer than 50 students are hollow and excluded from
+  the displayed max–min gap; school-sector means with fewer than 50 students are hidden.
+* “How to read this” offers chapter-specific guidance. Clickable student and group marks
+  open `MarkDetails.svelte`; student details can load the original source row.
+* The story and Explore share **Clear colors** and **Less motion** settings, with preferences
+  saved locally. Clear colors adds alternative palettes and redundant shapes to grouped
+  dots and sector comparisons. Light/dark themes and system reduced-motion CSS are supported.
+
+### Explore
+
+`src/lib/components/Explorer.svelte` owns a shared filtered record array for **Map** and
+**Records**. Search is accent-insensitive and covers the original record fields. Filters
+include city, university, exact source academic program, gender, housing stratum,
+high-school sector, entrance/exit quartiles and score ranges, internet and source income
+categories. Explore filters are separate from chapter 1's story filters.
+
+* Map circles represent cities named in the source university labels. Each of the 134
+  university labels joins to one of 35 uniquely matched Colombian GeoNames populated
+  places. Coordinates identify cities, not precise campuses or students' homes/schools.
+  Same-city universities share a marker; select a city to inspect its universities and
+  open the corresponding records.
+* The map color metric switches between entrance mean, exit mean and average cohort-quartile
+  change. Circle size indicates matching students; labels inside circles count universities.
+  City means weight each student equally. Color anchors stay fixed across filters; circle
+  size scaling adapts to the currently filtered cities. Groups below 30 students remain
+  visible and are flagged in university details.
+* Map controls support drag to pan, zoom buttons, Ctrl/Command + wheel zoom, city-list
+  selection and keyboard activation of markers.
+* Records includes all **12,411 rows and 45 original Excel fields**, plus an added source-row
+  number. Column groups, sortable headings, pagination, full-record dialogs and filtered
+  CSV export are available. Original category strings, candidate codes and scores are
+  retained, including the empty `Unnamed: 9` field in the all-fields view.
+* The readable overview labels entrance mean and entrance/exit cohort quartiles as derived.
+  CSV export includes all filtered rows in the current sort order, with original fields
+  and the source-row number; it is not limited to the visible page.
+* Preparation and tests reconcile every original exit score and five-subject entrance
+  total with the compact data. Browser lookups pair compact and source rows by position
+  and check exit scores, so both exports must retain matching row order.
+* Source data, coordinates and boundaries are bundled locally; the browser does not send
+  student records to a map provider. Empty matches and loading failures have recovery controls.
+
+## Source map
+
+| Area | Main files |
+|---|---|
+| Root data load, hero, tabs, footer | `src/routes/+page.svelte` |
+| Global styles, palettes and preference persistence | `src/routes/+layout.svelte`, `src/lib/preferences.svelte.js` |
+| Active story, scroll stages, grouped score scenes and sector chart | `src/lib/components/UnifiedStory.svelte` |
+| Transition matrix, path filtering, ribbon layout and selection | `src/lib/components/TransitionHeatmap.svelte`, `src/lib/path-cohort.js`, `src/lib/story-flow.js`, `src/lib/transitions.js` |
+| Aggregate dots and adjusted comparisons | `src/lib/display-sample.js`, `src/lib/adjustment.js` |
+| Bead strings and standardized summaries | `src/lib/components/StrataStrings.svelte`, `src/lib/strata.js` |
+| Incoming-class chart reused by the active story | `src/lib/story2/components/IncomingClass.svelte` |
+| Explore filters and source loading | `src/lib/components/Explorer.svelte` |
+| Geographic chart and aggregation | `src/lib/components/UniversityMap.svelte`, `src/lib/map-data.js` |
+| Table, point details and source-row lookup | `src/lib/components/SourceRecordTable.svelte`, `src/lib/components/MarkDetails.svelte`, `src/lib/student-records.js` |
+| Data generation | `scripts/prepare_data.py`, `scripts/prepare_exploration.py` |
+| Numerical and data-integrity checks | `tests/` |
+
+D3 supplies data loading, calculations, scales and geometry; Svelte renders most active
+SVG marks. The map also uses D3 zoom. Both main panels remain mounted when tabs switch.
+The site is prerendered, but CSV loading and chart interactions run in the browser.
+
+### Retained earlier implementations
+
+`StoryJourney.svelte`, `ExplorerLegacy.svelte`, `story2/OriginalStory.svelte` and the frozen
+`story2/OriginalStorySnapshot.svelte` preserve earlier designs. The subject-gap and university
+performance charts remain in those earlier implementations; they are not currently visible
+in the main story or Explore. The active story does reuse `story2/components/IncomingClass.svelte`
+and its tooltip utilities. `/prototype-1` and `/prototype-2` remain directly accessible.
+Archived source and PNG drafts should not be confused with the active component tree above.
+
+## Geography and source export
 
 Coordinates: [GeoNames cities15000](https://download.geonames.org/export/dump/cities15000.zip), CC BY. Country boundaries: [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2), public domain. Per-city GeoNames IDs and links, matching method and source archive SHA-256 digests are retained in `static/data/university-places.json`. Neighboring-country boundaries are bundled in `static/data/colombia-context.geojson`.
 
