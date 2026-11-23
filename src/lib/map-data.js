@@ -64,11 +64,20 @@ export function aggregatePlaces(students, places) {
 	};
 }
 
+// Always pass the full cohort so a filtered city's marker keeps the same area scale.
+export function mapRadiusScale(referenceStudents, places) {
+ return d3.scaleSqrt().domain([0,d3.max(aggregatePlaces(referenceStudents,places).cities,c=>c.n)||1]).range([0,33]);
+}
+
+export function sortPlaces(places, metric='n') {
+ return [...places].sort((a,b)=>d3.descending(a[metric],b[metric])||d3.descending(a.n,b.n)||String(a.name).localeCompare(String(b.name)));
+}
+
 // Fixed anchors keep colors comparable when master filters change the student subset.
 export function mapColor(value,metric,colorblind=false){
  if(value==null||!Number.isFinite(value))return '#a3aaa9';
  const config=MAP_METRICS[metric];
- if(metric==='change')return d3.scaleLinear().domain([-1,0,1]).range(['#c56a19','#dddddd','#1673a5']).clamp(true)(value);
+ if(metric==='change')return d3.scaleLinear().domain([-1,0,1]).range(colorblind?['#b34600','#dddddd','#0072b2']:['#c77535','#dddddd','#298466']).clamp(true)(value);
  const t=Math.max(0,Math.min(1,(value-config.domain[0])/(config.domain[1]-config.domain[0])));
  return colorblind?d3.interpolateCividis(t):d3.interpolateViridis(t);
 }

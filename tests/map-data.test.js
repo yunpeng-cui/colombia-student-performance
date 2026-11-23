@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { csvParse, autoType } from 'd3';
-import { aggregatePlaces, mapColor, MAP_METRICS } from '../src/lib/map-data.js';
+import { aggregatePlaces, mapColor, MAP_METRICS, mapRadiusScale, sortPlaces } from '../src/lib/map-data.js';
 
 const places = JSON.parse(
 	readFileSync(new URL('../static/data/university-places.json', import.meta.url), 'utf8')
@@ -53,6 +53,26 @@ test('city means weight each student rather than each university equally', () =>
 	assert.equal(city.entry, 55);
 	assert.equal(city.change, 0.3);
 	assert.equal(aggregatePlaces([], fixture).cities.length, 0);
+});
+
+test('city marker area uses a full-cohort reference and preserves count ratios', () => {
+ const scale=mapRadiusScale(students,places);
+ assert.equal(scale(0),0);
+ assert.ok(Math.abs(scale(1000)**2/scale(100)**2-10)<1e-10);
+ const subset=students.filter(d=>d.gender==='F');
+ const filtered=aggregatePlaces(subset,places).cities.find(c=>c.key==='BOGOTÁ D.C.');
+ const full=aggregatePlaces(students,places).cities.find(c=>c.key===filtered.key);
+ assert.ok(filtered.n<full.n);
+ assert.ok(scale(filtered.n)<scale(full.n));
+ assert.equal(scale(5040),33);
+});
+
+test('map lists sort by the chosen mean without mutating the shared summaries', () => {
+ const fixture=[{name:'Large',n:100,entry:50,pro:150},{name:'High entry',n:10,entry:80,pro:160},{name:'High exit',n:20,entry:60,pro:200}];
+ assert.deepEqual(sortPlaces(fixture).map(d=>d.name),['Large','High exit','High entry']);
+ assert.equal(sortPlaces(fixture,'entry')[0].name,'High entry');
+ assert.equal(sortPlaces(fixture,'pro')[0].name,'High exit');
+ assert.equal(fixture[0].name,'Large');
 });
 
 test('every exported original record reconciles with its compact score row', () => {

@@ -81,13 +81,13 @@
 			--focus: #3987e5;
 			--group-a: #3987e5;
 			--group-b: #d55181;
-			/* dark mode: low strata recede into the surface, high strata get brighter */
-			--s1: #6695cf;
-			--s2: #7aa6d7;
-			--s3: #8db6e3;
-			--s4: #a2c6ed;
-			--s5: #b6d3f1;
-			--s6: #cae0f8;
+			/* Keep the same low-to-high lightness order, with contrast bounds for dark surfaces. */
+			--s1: #cce1f3;
+			--s2: #b8d3ed;
+			--s3: #a3c3e4;
+			--s4: #90b2d9;
+			--s5: #7b9fcd;
+			--s6: #678dbf;
 		}
 	:global(body) {
 		margin: 0;
@@ -250,7 +250,7 @@
   /* Ordered strata: six samples from d3.interpolateCividis, with theme-specific contrast bounds. */
   --chart-accent:#a84300;
   --chart-muted:#797979;
-  --s1:#002962; --s2:#1d3d6e; --s3:#43516d; --s4:#64656f; --s5:#7d7a74; --s6:#948f78;
+  --s1:#948f78; --s2:#7d7a74; --s3:#64656f; --s4:#43516d; --s5:#1d3d6e; --s6:#002962;
   --group-a:#0072b2; --group-b:#b34600;
   --up:#0072b2; --up-1:#64a6cd; --up-2:#237caf; --up-3:#003e68;
   --down:#b34600; --down-1:#e8b47a; --down-2:#b46a22; --down-3:#913c00;
@@ -261,7 +261,7 @@
  :global(:root[data-theme='dark'][data-colorblind='true']) {
   --chart-accent:#ffbc71;
   --chart-muted:#a8a8a8;
-  --s1:#696970; --s2:#817d75; --s3:#999378; --s4:#b5aa73; --s5:#d7c363; --s6:#f6dd4c;
+  --s1:#f6dd4c; --s2:#dac66a; --s3:#bbae79; --s4:#9d977d; --s5:#82807a; --s6:#72737c;
   --group-a:#56b4e9; --group-b:#ffbc71;
   --up:#56b4e9; --up-1:#9cd8f4; --up-2:#56b4e9; --up-3:#308fc8;
   --down:#ffbc71; --down-1:#ffe1b5; --down-2:#ffbc71; --down-3:#ed9448;

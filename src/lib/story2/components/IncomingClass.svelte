@@ -5,7 +5,7 @@
 	import InsightTooltip from './InsightTooltip.svelte';
 	import { tooltipPosition } from './insight-interactions.js';
 	import './insight-charts.css';
-	let { students, universities, oninspect=()=>{} } = $props();
+	let { students, universities, oninspect=()=>{}, onexplore=null } = $props();
  let quartile=$state(1);
 	let university = $state(1),
 		program = $state('All programs'),
@@ -113,6 +113,7 @@
  <p>{integer(cohort.length)} / {integer(rows.length)} in Q{quartile}{rows.length?' · '+percent(cohort.length/rows.length):''}</p>
  {#if cohort.length}<p title="Where these students finish compared with their starting quarter">{percent(d3.mean(cohort,d=>+(d.qpro===+quartile)))} stay · {percent(d3.mean(cohort,d=>+(+quartile===4?d.qpro<+quartile:d.qpro>+quartile)))} move {+quartile===4?'down':'up'}</p>{:else}<p>No matching Q{quartile} entrants.</p>{/if}
 	</div>
+ {#if onexplore}<div class="explore-selection"><button class="primary" onclick={()=>onexplore({university:+university,programGroup:program==='All programs'?'all':program})}>Explore this university →</button><p>Carries this university and program into the map and records. The quartile highlight does not filter students.</p></div>{/if}
 </figure>
 {#if active}<InsightTooltip {position}
 		><strong>Student S{String(active.id + 1).padStart(5, '0')}</strong><span>{active.program}</span
@@ -120,3 +121,7 @@
 			>SABER PRO: {active.pro} / 300 · Q{active.qpro}</span
 		></InsightTooltip
 	>{/if}
+
+<style>
+ .explore-selection{margin-top:12px}.explore-selection button{font-size:.76rem}.explore-selection p{font-size:.7rem;line-height:1.5;color:var(--text-2);margin:7px 0 0}
+</style>

@@ -7,6 +7,7 @@
  import ChartSettings from '#lib/components/ChartSettings.svelte';
  import MarkDetails from '#lib/components/MarkDetails.svelte';
  let detail=$state(null);
+	let storyScrollY=0;
 	
 	let explorer = $state();
  let dark = $state(false);
@@ -35,6 +36,8 @@
 	}
 	onMount(() => {
         dark = document.documentElement.dataset.theme === 'dark';
+		const headerObserver=new ResizeObserver(([entry])=>document.documentElement.style.setProperty('--site-header-height',`${Math.ceil(entry.target.getBoundingClientRect().height)}px`));
+		headerObserver.observe(document.querySelector('.site-header'));
 		if (location.hash.startsWith('#story2')) tab = 'story';
 		else if (['#story', '#explore'].includes(location.hash)) tab = location.hash.slice(1);
 		load();
@@ -43,13 +46,18 @@
 			else if (['#story', '#explore'].includes(location.hash)) tab = location.hash.slice(1);
 		};
 		window.addEventListener('hashchange', hash);
-		return () => window.removeEventListener('hashchange', hash);
+		return () => {window.removeEventListener('hashchange', hash);headerObserver.disconnect();};
 	});
-	function choose(value) {
+	function choose(value, restoreStory=false) {
+		if(tab==='story'&&value==='explore')storyScrollY=window.scrollY;
 		detail=null;
 		tab = value;
 		void goto(`#${value}`, { shallow: true, replace: true, reset: false });
-		window.scrollTo({ top: 0, behavior: 'instant' });
+		requestAnimationFrame(()=>window.scrollTo({ top: value==='story'&&restoreStory?storyScrollY:0, behavior: 'instant' }));
+	}
+	function exploreSelection(selection){
+		explorer?.selectCohort(selection??{});
+		choose('explore');
 	}
 	function tabKeys(e) {
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -126,7 +134,7 @@
                 <p class="scroll-hint">Scroll down to follow the story <span aria-hidden="true">↓</span></p>
 			</section>
 
-            <UnifiedStory {students} {universities} onexplore={() => choose('explore')} oninspect={(value)=>detail=value} detailOpen={!!detail}/>
+            <UnifiedStory {students} {universities} onexplore={exploreSelection} oninspect={(value)=>detail=value} detailOpen={!!detail}/>
 
 		</div>
 		<div
@@ -135,7 +143,7 @@
 			aria-labelledby="explore-tab"
 			hidden={tab !== 'explore'}
 		>
-			<Explorer bind:this={explorer} {students} {universities} />
+			<Explorer bind:this={explorer} {students} {universities} onreturn={()=>choose('story',true)} />
 		</div>
 	{/if}
 	<footer hidden={tab === 'story2'}>

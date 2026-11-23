@@ -2,7 +2,7 @@
  import {preferences} from '#lib/preferences.svelte.js';
 </script>
 <div class="chart-settings" role="group" aria-label="Chart display">
- <label><input type="checkbox" bind:checked={preferences.colorblind}/>Clear colors</label>
+ <label title="Use an alternative palette with additional shape cues"><input type="checkbox" bind:checked={preferences.colorblind}/>Color-accessible mode</label>
  <label><input type="checkbox" bind:checked={preferences.reducedMotion}/>Less motion</label>
 </div>
 <style>

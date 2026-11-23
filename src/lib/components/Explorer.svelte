@@ -4,11 +4,12 @@
 	import UniversityMap from './UniversityMap.svelte';
 	import SourceRecordTable from './SourceRecordTable.svelte';
 	import { integer } from '#lib/cohort-math.js';
-	let { students, universities } = $props();
+	let { students, universities, onreturn=()=>{} } = $props();
 	const defaults = () => ({
 		uni: 'all',
 		city: 'all',
 		program: 'all',
+		programGroup: 'all',
 		gender: 'all',
 		school: 'all',
 		stratum: 'all',
@@ -40,6 +41,17 @@
 	let universityPlaces = $derived(new Map((places?.universities ?? []).map((u) => [u.id, u])));
 	let programs = $derived([...new Set(records.map((r) => r.source.ACADEMIC_PROGRAM))].sort());
 	let incomes = $derived([...new Set(records.map((r) => r.source.REVENUE))].sort());
+	let programGroups = $derived([...new Set(students.map(d=>d.program))].sort());
+	const filterNames = {uni:'University',city:'City',program:'Academic program',programGroup:'Program group',gender:'Gender',school:'High school',stratum:'Housing stratum',internet:'Internet',income:'Income',entryQ:'Entrance quartile',exitQ:'Graduation quartile',entryMin:'Entrance minimum /100',entryMax:'Entrance maximum /100',exitMin:'Graduation minimum /300',exitMax:'Graduation maximum /300'};
+	function filterValue(key,value){
+		if(key==='uni')return universities.find(u=>u.id===+value)?.name??value;
+		if(key==='city')return places?.cities.find(c=>c.key===value)?.name??value;
+		if(key==='gender')return value==='F'?'Female':'Male';
+		if(key==='entryQ'||key==='exitQ')return `Q${value}`;
+		return value==='unknown'?'Unknown':value;
+	}
+	let activeFilters=$derived(Object.entries(filters).filter(([,value])=>value!=='all'&&!noBound(value)).map(([key,value])=>({key,label:`${filterNames[key]}: ${filterValue(key,value)}`})));
+	function removeFilter(key){filters[key]=defaults()[key];changed();}
 	const noBound = (v) => v == null || v === '';
 	let filtered = $derived(
 		records.filter((r) => {
@@ -51,6 +63,7 @@
 				(filters.uni === 'all' || d.uni === +filters.uni) &&
 				(filters.city === 'all' || city === filters.city) &&
 				(filters.program === 'all' || s.ACADEMIC_PROGRAM === filters.program) &&
+				(filters.programGroup === 'all' || d.program === filters.programGroup) &&
 				(filters.gender === 'all' || s.GENDER === filters.gender) &&
 				(filters.school === 'all' || s.SCHOOL_NAT === filters.school) &&
 				(filters.stratum === 'all' ||
@@ -70,6 +83,7 @@
 	let activeCount = $derived(
 		Object.values(filters).filter((v) => v !== 'all' && !noBound(v)).length + (query ? 1 : 0)
 	);
+	let universityCount=$derived(new Set(filtered.map(r=>r.student.uni)).size);
 	let cityCount = $derived(
 		new Set(filtered.map((r) => universityPlaces.get(r.student.uni)?.city)).size
 	);
@@ -116,16 +130,22 @@
 		view = 'records';
 	}
 	export function selectUniversity(id) {
+		selectCohort({university:id});
+	}
+	export function selectCohort({university,programGroup='all'}){
 		reset();
-		filters.uni = String(id);
-		view = 'map';
+		if(university!=null)filters.uni=String(university);
+		filters.programGroup=programGroup;
+		view='map';
 	}
 </script>
 
 <div class="explorer atlas-explorer">
 	<header class="explore-header">
 		<div>
+			<button class="back-story" onclick={onreturn}>← Return to the story</button>
 			<h1>Explore the students.</h1>
+			<p>Filters update the map and records together. Story chapter 1 filters are separate.</p>
 		</div>
 	</header>
 	<div class="explore-toolbar">
@@ -168,11 +188,15 @@
 		</div>{:else}
 		<div class="cohort-summary" aria-live="polite">
 			<span><strong>{integer(filtered.length)}</strong> students</span><span
-				><strong>{new Set(filtered.map((r) => r.student.uni)).size}</strong> universities</span
-			><span><strong>{cityCount}</strong> cities</span><span class="out-of"
+				><strong>{universityCount}</strong> {universityCount===1?'university':'universities'}</span
+			><span><strong>{cityCount}</strong> {cityCount===1?'city':'cities'}</span><span class="out-of"
 				 title="Full cohort: 12,411 source records">/ 12,411</span
 			>{#if activeCount}<button onclick={reset}>Clear filters ×</button>{/if}
 		</div>
+		{#if activeCount}<div class="active-filters" aria-label="Active exploration filters">
+			{#if query}<button class="filter-chip" onclick={()=>{query='';changed();}} aria-label="Remove search: {query}" title="Search: {query}"><span>Search: {query}</span><b aria-hidden="true">×</b></button>{/if}
+			{#each activeFilters as filter}<button class="filter-chip" onclick={()=>removeFilter(filter.key)} aria-label="Remove {filter.label}" title={filter.label}><span>{filter.label}</span><b aria-hidden="true">×</b></button>{/each}
+		</div>{/if}
 		<div class="explore-workspace">
 			{#if filtersOpen}<aside
 					class="filter-drawer"
@@ -201,6 +225,8 @@
 									>{/each}</select
 							></label
 						>
+						<label
+							>Program group<select bind:value={filters.programGroup} onchange={changed}><option value="all">All program groups</option>{#each programGroups as group}<option value={group}>{group}</option>{/each}</select></label>
 						<label
 							>Academic program<select bind:value={filters.program} onchange={changed}
 								><option value="all">All {programs.length} source programs</option
@@ -309,6 +335,7 @@
 			{#if view === 'map'}<div role="tabpanel" id="explore-map" aria-labelledby="tab-map">
 					{#if filtered.length}<UniversityMap
 							students={mapStudents}
+							referenceStudents={students}
 							{places}
 							{geometry}
 							bind:selectedCity
@@ -328,6 +355,7 @@
 </div>
 
 <style>
+	.back-story{border:0;padding:0;background:transparent;color:var(--accent);font-size:.78rem}.active-filters{display:flex;flex-wrap:wrap;gap:7px;margin:-4px 0 16px}.filter-chip{display:inline-flex;align-items:center;gap:10px;max-width:100%;font-size:.7rem;background:var(--surface-2);padding:6px 10px;border-radius:20px}.filter-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48ch}.filter-chip b{font-size:.9rem;font-weight:400}
 	.explore-header {
 		padding: 42px 0 25px;
 	}

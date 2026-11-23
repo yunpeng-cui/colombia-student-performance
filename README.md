@@ -78,12 +78,12 @@ use its seven numbered chapter buttons:
 3. **Entrance scores:** the same grouped marks move to the entrance-score axis.
 4. **Similar entrants:** entrance-adjusted exit scores and the observed versus adjusted
    stratum 6–1 gap (29.2 → 1.6 points for the full cohort).
-5. **Bead strings:** three internal steps compare entry, exit and exit scores split by
+5. **Bead strings:** three scroll steps, with matching manual controls and narrative, compare entry, exit and exit scores split by
    entrance quartile. Hover or pin a stratum to link its beads across rows.
 6. **School sectors:** observed versus adjusted exit means by stratum, with public/private
    high-school comparisons and a school-type selector.
 7. **Early support:** an incoming-class strip plot with university/program filters,
-   entrance-quartile highlighting, student details and a link to Explore.
+   entrance-quartile highlighting, student details and a link that carries the selected university and program group into Explore. The quartile highlight remains a highlight, not a filter.
 
 Interpretation and interaction details:
 
@@ -91,7 +91,7 @@ Interpretation and interaction details:
   stay together, so groups are close to, rather than exactly, 25%. Filters preserve the
   original quartile assignments. Quartile movement describes relative rank, not learning gain.
 * Chapter 1 filters change only the path cohort, its matrix, ribbons and movement summary.
-  Later stratum scenes use the full cohort. Hover previews a path; click pins it; Escape
+  Later stratum scenes use the full cohort. Visible scope labels distinguish filters from highlighted paths, whose labels and matching student counts persist across the score chapters. Hover previews a path; click pins it; Escape
   or the clear control removes the selection. A pinned path also highlights matching
   grouped dots in the later score scenes without changing their full-cohort averages.
 * Chapters 2–4 use 1,241 aggregate dots covering all 12,411 students. Each dot represents
@@ -103,15 +103,15 @@ Interpretation and interaction details:
   comparisons use separate sector models. These comparisons do not establish causation.
 * Most entrance axes display the five-subject mean (`s11 / 5`, out of 100); the exit global
   score is out of 300. Bead positions standardize each exam separately; their entrance
-  point labels use the five-subject total. Raw entrance and exit scores are not directly
+  point labels and gaps use the five-subject mean (/100), while exit values use /300. Raw entrance and exit scores are not directly
   comparable as a score difference.
 * Fourteen unknown-stratum records remain in cohort totals but are excluded from stratum
   averages and models. Beads with fewer than 50 students are hollow and excluded from
   the displayed max–min gap; school-sector means with fewer than 50 students are hidden.
 * “How to read this” offers chapter-specific guidance. Clickable student and group marks
   open `MarkDetails.svelte`; student details can load the original source row.
-* The story and Explore share **Clear colors** and **Less motion** settings, with preferences
-  saved locally. Clear colors adds alternative palettes and redundant shapes to grouped
+* The story and Explore share **Color-accessible mode** and **Less motion** settings, with preferences
+  saved locally. Color-accessible mode adds alternative palettes and redundant shapes to grouped
   dots and sector comparisons. Light/dark themes and system reduced-motion CSS are supported.
 
 ### Explore
@@ -120,7 +120,7 @@ Interpretation and interaction details:
 **Records**. Search is accent-insensitive and covers the original record fields. Filters
 include city, university, exact source academic program, gender, housing stratum,
 high-school sector, entrance/exit quartiles and score ranges, internet and source income
-categories. Explore filters are separate from chapter 1's story filters.
+categories. Explore filters are separate from chapter 1's story filters. Active conditions appear as individually removable chips, including the compact program group when carried from the story. Return to the story restores the reading position and selection.
 
 * Map circles represent cities named in the source university labels. Each of the 134
   university labels joins to one of 35 uniquely matched Colombian GeoNames populated
@@ -130,8 +130,7 @@ categories. Explore filters are separate from chapter 1's story filters.
 * The map color metric switches between entrance mean, exit mean and average cohort-quartile
   change. Circle size indicates matching students; labels inside circles count universities.
   City means weight each student equally. Color anchors stay fixed across filters; circle
-  size scaling adapts to the currently filtered cities. Groups below 30 students remain
-  visible and are flagged in university details.
+  sizes use a fixed full-cohort area scale, illustrated with numeric size examples. Tiny groups have a minimum visible marker size. Cities below 30 students have dashed outlines; small city and university groups are flagged. City and university lists can sort by student count or either exam mean.
 * Map controls support drag to pan, zoom buttons, Ctrl/Command + wheel zoom, city-list
   selection and keyboard activation of markers.
 * Records includes all **12,411 rows and 45 original Excel fields**, plus an added source-row

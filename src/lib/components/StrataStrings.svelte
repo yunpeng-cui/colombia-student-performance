@@ -13,7 +13,8 @@
 	 * Hover a bead or a legend swatch to light up that stratum in every row (LINKING).
 	 * @type {{ students: any[], step?: number }}
 	 */
-	let { students, step = $bindable(0) } = $props();
+	let { students, step = $bindable(0), onstepchange = () => {} } = $props();
+	const displayPoints = (value, kind) => d3.format('.1f')(kind === 's11' ? value / 5 : value);
 
 	let rows = $derived(beadRows(students));
 	let byKey = $derived(new Map(rows.map((r) => [r.key, r])));
@@ -112,13 +113,15 @@
 				type="button"
 				role="tab"
 				aria-selected={step === i}
+				aria-label={`${i + 1} ${c}`}
 				class:on={step === i}
-				onclick={() => (step = i)}
+				onclick={() => { step = i; onstepchange(i); }}
 			>
-				<span class="num">{i + 1}</span>{c}
+				<span class="num">{i + 1}</span><span class="full-caption">{c}</span><span class="short-caption">{['Entrance','Exit','By start'][i]}</span>
 			</button>
 		{/each}
 	</div>
+	<p class="scale-note">Position = standard deviations from each exam’s own cohort average. Point gaps use entrance mean /100 or graduation score /300; raw gaps across exams are not directly comparable.</p>
 
 	<div class="legend" aria-label="Stratum legend">
 		<span class="lab">Housing stratum</span>
@@ -141,6 +144,7 @@
 		{/each}
 		<span class="lab hollow-key"><span class="dot hollow"></span>fewer than {MIN_N} students</span>
 	</div>
+	{#if pinned!=null}<div class="pin-note" aria-live="polite"><span>Following stratum {pinned} · {fmtInt(students.filter(d=>d.stratum===pinned).length)} students in the full cohort</span><button onclick={()=>{pinned=null;leave();}}>Clear ×</button></div>{/if}
 
 	<div class="wrap">
 		<svg
@@ -189,7 +193,7 @@
 						<line class="string" x1={x(row.lo.z)} x2={x(row.hi.z)} y1={0} y2={0} />
 						<text class="gap" x={width - margin.right + 12} y={-2}>{fmtZ(row.gapZ)} SD</text>
 						<text class="gap-sub" x={width - margin.right + 12} y={13}
-							>{fmtPts(row.gapPts)} pts</text
+							>{displayPoints(row.gapPts,row.kind)} /{row.kind==='s11'?100:300}</text
 						>
 					{/if}
 				</g>
@@ -208,8 +212,8 @@
 						role="button"
 						tabindex={p.visible ? 0 : -1}
 						aria-label="{row.label}, stratum {b.stratum}: {fmtInt(b.n)} students, average {fmtPts(
-							b.mean
-						)}"
+							b.mean / (row.kind === 's11' ? 5 : 1)
+						)} out of {row.kind === 's11' ? 100 : 300}"
 						onmouseenter={() => enterBead(b, row, bx, p.y)}
 						onmouseleave={leave}
 						onfocus={() => enterBead(b, row, bx, p.y)}
@@ -237,7 +241,7 @@
 				<strong>Stratum {tip.b.stratum} · {tip.row.label}</strong>
 				<span>{fmtInt(tip.b.n)} students{tip.b.trusted ? '' : ' (too few to trust)'}</span>
 				<span
-					>Average {tip.row.kind === 's11' ? 'SABER 11 total' : 'SABER PRO'}: {fmtPts(tip.b.mean)} ({tip
+					>Average {tip.row.kind === 's11' ? 'SABER 11 mean' : 'SABER PRO'}: {displayPoints(tip.b.mean,tip.row.kind)} /{tip.row.kind==='s11'?100:300} ({tip
 						.b.z > 0
 						? '+'
 						: ''}{fmtZ(tip.b.z)} SD)</span
@@ -248,6 +252,9 @@
 </div>
 
 <style>
+	.short-caption{display:none}.pin-note{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.7rem;color:var(--text-2);border-left:3px solid var(--accent);padding:6px 9px;background:var(--surface-2)}.pin-note button{font-size:.7rem;white-space:nowrap;padding:3px 6px}
+
+	.scale-note{font-size:.72rem;line-height:1.5;color:var(--text-2);margin:0}
 	.strings {
 		display: grid;
 		gap: 12px;
@@ -457,4 +464,5 @@
 			transition: none;
 		}
 	}
+	@media(max-width:800px){.strings{gap:8px}.steps{order:0;flex-wrap:nowrap}.steps button{flex:1;min-width:0;justify-content:center;font-size:.7rem;gap:5px;padding:5px}.num{width:18px;height:18px;font-size:.66rem}.full-caption{display:none}.short-caption{display:inline}.legend{order:1;font-size:.68rem;gap:3px 5px}.sw{padding:2px 4px;gap:3px}.wrap{order:3}.pin-note{order:2}.scale-note{order:4;font-size:.68rem}}
 </style>
