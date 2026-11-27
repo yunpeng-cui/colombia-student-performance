@@ -4,6 +4,7 @@
 	import { aggregatePlaces, MAP_METRICS, mapColor, mapRadiusScale, sortPlaces } from '#lib/map-data.js';
 	import { integer, decimal, signed } from '#lib/cohort-math.js';
 	import { preferences } from '#lib/preferences.svelte.js';
+	import InfoTip from './InfoTip.svelte';
 	let {
 		students,
 		referenceStudents = students,
@@ -18,7 +19,8 @@
 		ready = $state(false),
 		transform = $state.raw(d3.zoomIdentity),
 		metric = $state('pro'),
-		hover = $state(null);
+		hover = $state(null),
+		moved = $state(false);
 	const W = 1000,
 		H = 650;
 	let colombia = $derived(geometry.features.find((f) => f.properties.code === 'COL'));
@@ -87,20 +89,17 @@
 				[W * 2, H * 2]
 			])
 			.filter((e) => (!e.ctrlKey || e.type === 'wheel') && !e.button)
+			// Plain wheel zooms while the pointer is over the map. About 3x d3's default step,
+			// so one mouse notch is roughly 1.5x and a trackpad swipe covers the full range.
+			.wheelDelta(
+				(e) => -e.deltaY * (e.deltaMode === 1 ? 0.15 : e.deltaMode ? 1 : 0.006) * (e.ctrlKey ? 4 : 1)
+			)
 			.on('zoom', (e) => {
 				transform = e.transform;
 				hover = null;
+				if (e.sourceEvent) moved = true;
 			});
-		d3.select(svg).call(behavior).on('dblclick.zoom', null).on('wheel.zoom', null);
-		d3.select(svg).on(
-			'wheel.zoom',
-			function (e) {
-				if (!e.ctrlKey && !e.metaKey) return;
-				e.preventDefault();
-				d3.select(svg).call(behavior.scaleBy, Math.exp(-e.deltaY * 0.002), d3.pointer(e, this));
-			},
-			{ passive: false }
-		);
+		d3.select(svg).call(behavior).on('dblclick.zoom', null);
 		let narrow = null;
 		const resize = () => {
 			const matrix = svg.getScreenCTM();
@@ -192,7 +191,7 @@
 							stroke-dasharray={c.n<30?`${units(3)} ${units(2)}`:undefined}
 							opacity={selectedCity && selectedCity !== c.key ? 0.58 : 0.88}
 						/>
-						{#if c.universities.length > 1}<text
+						{#if c.universities.length > 1 && markerRadius(c.n) >= 9}<text
 								class="city-count"
 								x={xy[0]}
 								y={xy[1] + units(4)}
@@ -214,70 +213,64 @@
 				{/each}
 			</g>
 		</svg>
-		<div class="map-top">
-			<span class="map-label">Colombia</span>
-		</div>
 		<div class="zoom-buttons" role="group" aria-label="Map zoom">
 			<button
 				aria-label="Zoom in map"
 				disabled={!ready || transform.k >= 12}
-				onclick={() => zoom(1.5)}>+</button
+				onclick={() => zoom(2)}>+</button
 			><span>{transform.k.toFixed(1)}×</span><button
 				aria-label="Zoom out map"
 				disabled={!ready || transform.k <= 1}
-				onclick={() => zoom(1 / 1.5)}>−</button
+				onclick={() => zoom(1 / 2)}>−</button
 			><button class="reset-map" aria-label="Reset map view" onclick={reset}>↺</button>
 		</div>
 		<div class="map-metric">
 			<label
-				>Score<select aria-label="Map color metric" bind:value={metric}
+				>Color<select aria-label="Map color metric" bind:value={metric}
 					>{#each Object.entries(MAP_METRICS) as [key, m]}<option value={key}>{m.label}</option
 						>{/each}</select
 				></label
 			>
 		</div>
-		<div class="map-legend" title="Colors keep the same meaning when you filter. Scores beyond the legend use its end colors.">
- <strong>Mean · {config.unit}</strong><div class="color-scale" style:background={legendGradient}></div>
+		<div class="map-legend">
+ <strong>Mean · {config.unit} <InfoTip label="About the map" side="top">Colors and circle sizes keep the same meaning when you filter. Scores beyond the legend use its end colors.{metric==='change'?' Change is exit rank minus entry rank, not learning gain.':''} Circles sit on university cities, not students’ homes.</InfoTip></strong><div class="color-scale" style:background={legendGradient}></div>
  <div class="legend-ticks"><span>≤ {legendNumber(config.domain[0])}</span><span>{metric==='change'?'0 · no change':legendNumber((config.domain[0]+config.domain[1])/2)}</span><span>≥ {legendNumber(config.domain[1])}</span></div>
- {#if metric==='change'}<p>− = lower exit rank · + = higher exit rank, not learning gain.</p>{/if}
- <div class="map-symbols"><span># inside = universities</span><span>Dashed = n &lt; 30</span></div>
+ <div class="map-symbols"><span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor"/><text x="9" y="12.5" text-anchor="middle">8</text></svg>universities</span><span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg>n &lt; 30</span></div>
  </div>
-		<div class="map-instruction">Drag to pan · Ctrl/⌘ + scroll to zoom · Select a city for universities</div>
+		{#if !moved}<div class="map-instruction">Scroll to zoom · drag to pan</div>{/if}
 		{#if hover}<div class="map-tooltip" role="tooltip">
 				<strong>{hover.name}</strong><span
 					>{integer(hover.n)} students · {hover.universities.length} universities</span
 				><span
 					>Average {config.label.toLowerCase()}: {config.format(hover[metric])}</span
 				>
-				{#if hover.n<30}<span class="small-sample">Small group (n &lt; 30); interpret the mean cautiously.</span>{/if}
+				{#if hover.n<30}<span class="small-sample">n &lt; 30</span>{/if}
 			</div>{/if}
 	</div>
 	<aside class="place-details" aria-label="Map selection details">
-		<label class="list-sort">Sort {city?'universities':'cities'}<select aria-label="Sort map list" bind:value={listSort}><option value="n">Students · high to low</option><option value="entry">Entrance mean · high to low</option><option value="pro">Graduation mean · high to low</option></select></label>
+		<label class="list-sort">Sort<select aria-label="Sort map list" bind:value={listSort}><option value="n">Students · high to low</option><option value="entry">Entrance mean · high to low</option><option value="pro">Graduation mean · high to low</option></select></label>
 		{#if city}
 			<div class="detail-heading">
-				<p class="eyebrow">Selected city</p>
 				<button aria-label="Clear map selection" onclick={reset}>×</button>
 				<h2>{short(city.name)}</h2>
-				<p>{city.universities.length} {city.universities.length===1?'university':'universities'} · {integer(city.n)} students</p>
-				{#if city.n<30}<p class="small-sample">Small group: fewer than 30 students. Interpret the mean cautiously.</p>{/if}
+				<p>{city.universities.length} {city.universities.length===1?'university':'universities'} · {integer(city.n)} students{city.n<30?' · n < 30':''}</p>
 			</div>
 			<div class="city-scores">
 				<div>
-					<small>Average entrance</small><strong>{decimal(city.entry)}<small>/100</small></strong><small>quartile {decimal(city.q11)}</small>
+					<small>Entrance</small><strong>{decimal(city.entry)}<small>/100</small></strong><small>quartile {decimal(city.q11)}</small>
 				</div>
 				<div>
-					<small>Average graduation</small><strong>{decimal(city.pro)}<small>/300</small></strong><small>quartile {decimal(city.qpro)}</small>
+					<small>Graduation</small><strong>{decimal(city.pro)}<small>/300</small></strong><small>quartile {decimal(city.qpro)}</small>
 				</div>
 			</div>
-			<p class="list-label">Select a university</p>
+			<p class="list-label">Universities</p>
 			<div class="university-list">
 				{#each listed as u}<button
 						class:selected={selectedUniversity === u.id}
 						aria-pressed={selectedUniversity === u.id}
 						onclick={() => (selectedUniversity = u.id)}
 						><strong>{u.name}</strong><span
-							>{integer(u.n)} students · entry {decimal(u.entry)} · exit {decimal(u.pro)}{u.n<30?' · small group':''}</span
+							>{integer(u.n)} students · entry {decimal(u.entry)} · exit {decimal(u.pro)}{u.n<30?' · n < 30':''}</span
 						></button
 					>{/each}
 			</div>
@@ -285,19 +278,18 @@
 					class="chosen-university"
 					aria-live="polite"
 				>
-					<p class="eyebrow">University details</p>
 					<h3>{university.name}</h3>
 					<dl>
 						<div>
-							<dt>Average entrance score</dt>
+							<dt>Entrance</dt>
 							<dd>{decimal(university.entry)} /100 · quartile {decimal(university.q11)}</dd>
 						</div>
 						<div>
-							<dt>Average graduation score</dt>
+							<dt>Graduation</dt>
 							<dd>{decimal(university.pro)} /300 · quartile {decimal(university.qpro)}</dd>
 						</div>
 						<div>
-							<dt>Average quartile change</dt>
+							<dt>Quartile change</dt>
 							<dd>{signed(university.change)}</dd>
 						</div>
 						<div>
@@ -305,9 +297,7 @@
 							<dd>{integer(university.n)}</dd>
 						</div>
 					</dl>
-					{#if university.n < 30}<p class="small-sample">
-							Small group: fewer than 30 students.
-						</p>{/if}<button
+					{#if university.n < 30}<p class="small-sample">n &lt; 30</p>{/if}<button
 						class="primary"
 						onclick={() => onrecords({ university: university.id, city: city.key })}
 						>View {integer(university.n)} records →</button
@@ -320,25 +310,23 @@
 				<h2>Choose a city</h2>
 				
 			</div>
-			<p class="list-label">Cities</p>
 			<div class="city-list">
 				{#each sortPlaces(summary.cities,listSort) as c}<button
 						aria-label="Select city {c.name}"
 						onclick={() => chooseCity(c)}
 						><span
-							><strong>{short(c.name)}</strong><small>{c.universities.length} {c.universities.length===1?'university':'universities'}{c.n<30?' · small group':''} · entry {decimal(c.entry)} · exit {decimal(c.pro)}</small
+							><strong>{short(c.name)}</strong><small>{c.universities.length} {c.universities.length===1?'university':'universities'}{c.n<30?' · n < 30':''} · entry {decimal(c.entry)} · exit {decimal(c.pro)}</small
 							></span
 						><span>{integer(c.n)}<small>students</small></span></button
 					>{/each}
 			</div>{/if}
 	</aside>
 </div>
-<div class="map-reading-key"><div class="size-key"><span>Students</span><svg viewBox="0 0 220 84" role="img" aria-label="Circle size legend: 100, 1,000 and 5,000 students, fixed across filters">{#each [100,1000,5000] as n,i}<circle cx={30+i*75} cy={66-radius(n)} r={radius(n)} fill="none" stroke="currentColor"/><text x={30+i*75} y="81" text-anchor="middle">{integer(n)}</text>{/each}</svg></div><p>Circle sizes and color anchors stay fixed across filters. Tiny groups use a minimum-size marker; dashed circles have fewer than 30 students. Locations identify university cities, not students’ homes.</p></div>
-<details class="geography-note"><summary>ⓘ Map help &amp; sources</summary><ul><li>Bigger circle = more students. Number = universities.</li><li>Color shows the average for the students you selected.</li><li>Colors and the student-count size scale keep the same meaning when you filter.</li><li>Small groups are flagged; these are descriptive comparisons, not university effects.</li><li>Locations show university cities, not exact campuses.</li><li>Places: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>.</li></ul></details>
+<div class="map-reading-key"><div class="size-key"><span>Students</span><svg viewBox="0 0 220 84" role="img" aria-label="Circle size legend: 100, 1,000 and 5,000 students, fixed across filters">{#each [100,1000,5000] as n,i}<circle cx={30+i*75} cy={66-radius(n)} r={radius(n)} fill="none" stroke="currentColor"/><text x={30+i*75} y="81" text-anchor="middle">{integer(n)}</text>{/each}</svg></div><p class="geography-note">Places: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> · Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a></p></div>
 
 <style>
  .list-sort{display:grid;gap:6px;font-size:.68rem;color:var(--text-2);margin-bottom:20px}.list-sort select{font-size:.72rem;width:100%;min-width:0}.map-reading-key{display:flex;align-items:center;gap:20px;padding:14px 0;color:var(--text-2)}.map-reading-key p{font-size:.7rem;line-height:1.6;max-width:580px;margin:0}.size-key{display:flex;align-items:center;gap:10px;font-size:.7rem}.size-key svg{width:220px;height:84px;flex-shrink:0}.size-key text{fill:currentColor;font-size:11px}.map-symbols{flex-wrap:wrap}.map-instruction{background:var(--surface);padding:4px 7px;border-radius:5px;max-width:calc(100% - 30px)}@media(max-width:650px){.map-reading-key{align-items:flex-start;flex-direction:column;gap:8px}.map-reading-key p{font-size:.68rem}}
- .map-symbols{display:flex;gap:14px;font-size:.68rem;color:var(--text-2);margin-top:8px}
+ .map-symbols{display:flex;gap:14px;font-size:.68rem;color:var(--text-2);margin-top:8px}.map-symbols span{display:inline-flex;align-items:center;gap:5px}.map-canvas .map-symbols svg{width:16px;height:16px;min-height:0;cursor:default}.map-symbols text{fill:currentColor;font-size:10px;font-weight:700}.map-reading-key{justify-content:space-between}.map-reading-key .geography-note{margin:0}
 	.atlas {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 305px;
@@ -410,7 +398,7 @@
 	.map-metric {
 		position: absolute;
 		left: 22px;
-		top: 80px;
+		top: 22px;
 	}
 	.map-metric label {
 		display: grid;
@@ -469,7 +457,9 @@
 		pointer-events: none;
 	}
 	.map-legend strong {
-		display: block;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		font-size: 0.62rem;
 		font-weight: 500;
 		line-height: 1.5;
@@ -721,7 +711,7 @@
 		}
 		.map-metric {
 			left: 16px;
-			top: 70px;
+			top: 16px;
 		}
 		.map-metric select {
 			max-width: 190px;

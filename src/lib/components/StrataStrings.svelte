@@ -2,6 +2,8 @@
 	import * as d3 from 'd3';
 	import { STRATA, MIN_N, beadRows, fmtZ, fmtPts } from '#lib/strata.js';
 	import { fmtInt } from '#lib/transitions.js';
+	import InfoTip from '#lib/components/InfoTip.svelte';
+	import { preferences } from '#lib/preferences.svelte.js';
 
 	/**
 	 * Strata bead strings (our novel view). One bead per housing stratum, placed at that stratum's
@@ -11,9 +13,22 @@
 	 *   1  add SABER PRO (the gap at exit)
 	 *   2  split each SABER PRO bead into four, one per starting SABER 11 quartile
 	 * Hover a bead or a legend swatch to light up that stratum in every row (LINKING).
-	 * @type {{ students: any[], step?: number }}
+	 * With autoplay the steps loop 1, 2, 3, 1, ... until the reader pauses or picks a step.
+	 * @type {{ students: any[], step?: number, autoplay?: boolean, interval?: number, onstepchange?: (i: number) => void }}
 	 */
-	let { students, step = $bindable(0), onstepchange = () => {} } = $props();
+	let {
+		students,
+		step = $bindable(0),
+		autoplay = false,
+		interval = 1750,
+		onstepchange = () => {}
+	} = $props();
+	let playing = $state(autoplay && !preferences.reducedMotion);
+	$effect(() => {
+		if (!autoplay || !playing) return;
+		const timer = setInterval(() => (step = (step + 1) % 3), interval);
+		return () => clearInterval(timer);
+	});
 	const displayPoints = (value, kind) => d3.format('.1f')(kind === 's11' ? value / 5 : value);
 
 	let rows = $derived(beadRows(students));
@@ -115,13 +130,21 @@
 				aria-selected={step === i}
 				aria-label={`${i + 1} ${c}`}
 				class:on={step === i}
-				onclick={() => { step = i; onstepchange(i); }}
+				onclick={() => { step = i; playing = false; onstepchange(i); }}
 			>
 				<span class="num">{i + 1}</span><span class="full-caption">{c}</span><span class="short-caption">{['Entrance','Exit','By start'][i]}</span>
 			</button>
 		{/each}
+		{#if autoplay}
+			<button
+				type="button"
+				class="play"
+				aria-label={playing ? 'Pause the steps' : 'Play the steps'}
+				aria-pressed={playing}
+				onclick={() => (playing = !playing)}>{playing ? '❚❚' : '▶'}</button
+			>
+		{/if}
 	</div>
-	<p class="scale-note">Position = standard deviations from each exam’s own cohort average. Point gaps use entrance mean /100 or graduation score /300; raw gaps across exams are not directly comparable.</p>
 
 	<div class="legend" aria-label="Stratum legend">
 		<span class="lab">Housing stratum</span>
@@ -142,9 +165,10 @@
 						: ''}
 			</button>
 		{/each}
-		<span class="lab hollow-key"><span class="dot hollow"></span>fewer than {MIN_N} students</span>
+		<span class="lab hollow-key"><span class="dot hollow"></span>n &lt; {MIN_N}</span>
+		<InfoTip label="About the scale" align="right">Position = standard deviations (SD) from each exam’s own cohort average. Point gaps use /100 at entrance and /300 at graduation, so raw gaps are not comparable across exams.</InfoTip>
 	</div>
-	{#if pinned!=null}<div class="pin-note" aria-live="polite"><span>Following stratum {pinned} · {fmtInt(students.filter(d=>d.stratum===pinned).length)} students in the full cohort</span><button onclick={()=>{pinned=null;leave();}}>Clear ×</button></div>{/if}
+	{#if pinned!=null}<div class="pin-note" aria-live="polite"><span>Stratum {pinned} · {fmtInt(students.filter(d=>d.stratum===pinned).length)} students</span><button onclick={()=>{pinned=null;leave();}}>Clear ×</button></div>{/if}
 
 	<div class="wrap">
 		<svg
@@ -168,7 +192,7 @@
 					>
 				{/each}
 				<text class="title" x={x(0)} y={height - 6} text-anchor="middle"
-					>Average score, in standard deviations from the cohort average (0)</text
+					>Average score · SD from cohort average</text
 				>
 				<text class="side" x={x(-1.4)} y={margin.top - 18}>◂ below average</text>
 				<text class="side" x={x(1.4)} y={margin.top - 18} text-anchor="end">above average ▸</text>
@@ -276,6 +300,14 @@
 		align-items: center;
 		gap: 8px;
 		cursor: pointer;
+	}
+	.steps button.play {
+		padding: 5px 0;
+		width: 34px;
+		justify-content: center;
+		font-size: 0.7rem;
+		color: var(--accent);
+		border-color: var(--accent);
 	}
 	.steps button.on {
 		color: var(--text);
@@ -464,5 +496,5 @@
 			transition: none;
 		}
 	}
-	@media(max-width:800px){.strings{gap:8px}.steps{order:0;flex-wrap:nowrap}.steps button{flex:1;min-width:0;justify-content:center;font-size:.7rem;gap:5px;padding:5px}.num{width:18px;height:18px;font-size:.66rem}.full-caption{display:none}.short-caption{display:inline}.legend{order:1;font-size:.68rem;gap:3px 5px}.sw{padding:2px 4px;gap:3px}.wrap{order:3}.pin-note{order:2}.scale-note{order:4;font-size:.68rem}}
+	@media(max-width:800px){.strings{gap:8px}.steps{order:0;flex-wrap:nowrap}.steps button{flex:1;min-width:0;justify-content:center;font-size:.7rem;gap:5px;padding:5px}.steps button.play{flex:0 0 30px}.num{width:18px;height:18px;font-size:.66rem}.full-caption{display:none}.short-caption{display:inline}.legend{order:1;font-size:.68rem;gap:3px 5px}.sw{padding:2px 4px;gap:3px}.wrap{order:3}.pin-note{order:2}.scale-note{order:4;font-size:.68rem}}
 </style>

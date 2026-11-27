@@ -3,6 +3,7 @@
 	import * as d3 from 'd3';
 	import { recordLabels as labels } from '#lib/record-labels.js';
 	import { integer, decimal } from '#lib/cohort-math.js';
+	import InfoTip from './InfoTip.svelte';
 	let { records, sourceColumns } = $props();
 	let columnSet = $state('overview'),
 		sortKey = $state('RECORD_ROW'),
@@ -98,12 +99,12 @@
 			<h2>Source records</h2>
 		</div>
 		<button class="download" onclick={download} disabled={!records.length}
-			>Download filtered CSV ↓</button
+			>Download CSV ↓</button
 		>
 	</div>
 	<div class="source-controls">
 		<label
-			>Columns to show<select bind:value={columnSet}
+			>Columns<select bind:value={columnSet}
 				><option value="overview">Readable overview</option><option value="entry"
 					>High school exam</option
 				><option value="exit">University exam</option><option value="background"
@@ -111,11 +112,11 @@
 				><option value="all">All original fields</option></select
 			></label
 		><label
-			>Rows per page<select bind:value={pageSize} onchange={() => (page = 0)}
+			>Rows<select bind:value={pageSize} onchange={() => (page = 0)}
 				><option value={15}>15</option><option value={30}>30</option><option value={50}>50</option
 				></select
 			></label
-		><span title="Click a heading to sort; open a row to inspect every field." tabindex="0" aria-label="Table help: click a heading to sort; open a row to inspect every field.">ⓘ</span>
+		><InfoTip label="Table help">Click a heading to sort. Open a row for every field. “—” = missing. Entrance (/100) and graduation (/300) use different scales; quartiles compare them.</InfoTip>
 	</div>
 	<div class="raw-scroll">
 		<table>
@@ -165,17 +166,16 @@
 			</p>{/if}
 	</div>
 	<div class="pagination">
-		<button disabled={safePage === 0} onclick={() => (page = safePage - 1)}>← Previous rows</button
+		<button disabled={safePage === 0} onclick={() => (page = safePage - 1)}>← Previous</button
 		><span
 			>{integer(safePage * +pageSize + (records.length ? 1 : 0))}–{integer(
 				Math.min((safePage + 1) * +pageSize, records.length)
 			)} of {integer(records.length)}</span
 		><button
 			disabled={(safePage + 1) * +pageSize >= records.length}
-			onclick={() => (page = safePage + 1)}>Next rows →</button
+			onclick={() => (page = safePage + 1)}>Next →</button
 		>
 	</div>
-<details class="source-note"><summary>ⓘ Record help</summary><ul><li>Click a heading to sort. Open a row for more details.</li><li>“—” means the information is missing.</li><li>Entrance and graduation scores use different scales.</li><li>Details use the original recorded values.</li></ul></details>
 </section>
 <dialog bind:this={dialog} onclose={() => (record = null)} aria-label="Student details">
 	{#if record}<div class="record-header">

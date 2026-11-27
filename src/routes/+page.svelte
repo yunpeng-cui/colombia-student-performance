@@ -124,9 +124,7 @@
 				<p class="eyebrow rotating-topic" aria-label="Colombia · Engineering education"><span class="topic-country" aria-hidden="true">Colombia</span><span class="topic-education" aria-hidden="true">Engineering education</span></p>
 				<h1>Before the <em>First Lecture.</em></h1>
 				<div class="hero-bottom">
-					<p>
-						What is associated with university performance—and how much of the gap is already there <strong>before students arrive?</strong>
-					</p>
+					<p>What is associated with university performance, and how much of the gap is already there <strong>before students arrive?</strong></p>
 					<div class="hero-byline">
 						Yunpeng Cui &amp; Zhuoying Li
 					</div>
@@ -298,9 +296,8 @@
 		gap: 40px;
 	}
 	.hero-bottom > p {
-		font-size: 1.15rem;
+		font-size: clamp(0.95rem, 1.32vw, 1.15rem);
 		color: var(--text-2);
-		max-width: 600px;
 		line-height: 1.65;
 		margin: 0;
 	}

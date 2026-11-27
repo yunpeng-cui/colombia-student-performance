@@ -14,14 +14,8 @@
  import {storyFlow,ribbonPath} from '#lib/story-flow.js';
  import IncomingClass from '#lib/story2/components/IncomingClass.svelte';
  import StrataStrings from '#lib/components/StrataStrings.svelte';
+ import InfoTip from '#lib/components/InfoTip.svelte';
  let beadStep=$state(0);
- let guideOpen=$state(true);
- onMount(()=>{const media=window.matchMedia('(max-width:800px)');const sync=()=>guideOpen=!media.matches;sync();media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync);});
- const beadTitles=[
-  'Different strata arrive with different entrance scores.',
-  'A graduation-score gap remains in the full cohort.',
-  'Within entrance quartiles, graduation-score gaps are smaller.'
- ];
  const beadCopy=[
   'First, compare housing strata at entrance. Each exam is standardized separately, with its cohort average at zero.',
   'Now add graduation scores. The strings span the lowest and highest group means with at least 50 students.',
@@ -75,7 +69,7 @@
  'At graduation, wealthier strata score higher.',
  'That gap was already there at the entrance exam.',
  'After accounting for entrance scores, the estimated gap is much smaller.',
- 'Within entrance quartiles, graduation-score gaps are smaller.',
+ 'Different strata arrive with different entrance scores, and gap remains at graduation.',
  'Public and private high schools show the same pattern.',
  'Start support before the first lecture.'
  ]);
@@ -93,11 +87,11 @@
   const bottom=(parseFloat(getComputedStyle(graphic).top)||0)+graphic.offsetHeight;
   return Math.min(window.innerHeight-50,bottom+(window.innerHeight-bottom)/2);
  }
- async function go(i,substep=0){
-  stage=i;if(i===4)beadStep=substep;
+ async function go(i){
+  stage=i;
   await tick();
   root.querySelector('.chart-content')?.scrollTo({top:0,behavior:'instant'});
-  const target=root.querySelector(i===4?`[data-bead-step="${substep}"]`:`[data-step="${i}"]`);
+  const target=root.querySelector(`[data-step="${i}"]`);
   if(!target)return;
   const box=target.getBoundingClientRect();
   window.scrollTo({top:window.scrollY+box.top+box.height/2-readingLine(),behavior:'instant'});
@@ -108,28 +102,25 @@
  ['Farther right = higher graduation score.', 'Outlined circles show each stratum’s average.', 'Stratum describes the neighborhood, not household income.'],
  ['The same groups now show their entrance scores.', 'Farther right = a higher starting score.', 'The entrance and graduation exams use different scales.'],
  ['Compare students with similar entrance scores.', 'Dots shift to account for different starting scores.', 'The remaining gap is small. This comparison does not prove cause and effect.'],
- ['Housing stratum 1 is the lowest income area, 6 the highest. Bead size shows how many students.', 'Scores are in standard deviations from the cohort average, so both exams share one axis.', 'Step 3 splits the exit beads by starting quarter: among students who started alike, the strings are short.', 'Hollow beads have fewer than 50 students and are left out of the gap.', 'Hover or click a bead to follow one stratum across every row.'],
- ['Each point is a group’s average graduation score.', 'Actual = scores as recorded. Adjusted = compare similar entrants.', 'Public and private refer to high schools.', 'Groups with fewer than 50 students are hidden.'],
+ ['Housing stratum 1 is the lowest income area, 6 the highest. Bead size shows how many students.', 'Scores are in standard deviations from the cohort average, so both exams share one axis.', 'The three tabs play in a loop; use the play / pause button, or click a tab to stop on it.', 'Step 3 splits the exit beads by starting quarter: among students who started alike, the strings are short.', 'Hollow beads have fewer than 50 students and are left out of the gap.', 'Hover or click a bead to follow one stratum across every row.'],
+ ['Each point is a group’s average graduation score. Click one for details.', 'Actual = scores as recorded. Adjusted = compare similar entrants.', 'Public and private refer to high schools.', 'Groups with fewer than 50 students are hidden.'],
  ['Choose a university, program and entrance quarter.', 'Each dot here is one student.', 'Use starting scores to plan support, not predict a student’s future.']
  ];
- onMount(()=>{let frame;const update=()=>{frame=0;if(!root?.getClientRects().length)return;let closest=null,dist=Infinity;root.querySelectorAll('[data-step]').forEach(e=>{const r=e.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-readingLine());if(d<dist){closest=e;dist=d;}});if(closest){if(stage!==+closest.dataset.step)root.querySelector('.chart-content')?.scrollTo({top:0,behavior:'instant'});stage=+closest.dataset.step;if(stage===4)beadStep=+closest.dataset.beadStep;}};const scroll=()=>{if(!frame)frame=requestAnimationFrame(update);};window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);update();return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(frame);};});
+ onMount(()=>{let frame;const update=()=>{frame=0;if(!root?.getClientRects().length)return;let closest=null,dist=Infinity;root.querySelectorAll('[data-step]').forEach(e=>{const r=e.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-readingLine());if(d<dist){closest=e;dist=d;}});if(closest){if(stage!==+closest.dataset.step)root.querySelector('.chart-content')?.scrollTo({top:0,behavior:'instant'});stage=+closest.dataset.step;}};const scroll=()=>{if(!frame)frame=requestAnimationFrame(update);};window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);update();return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(frame);};});
 </script>
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape'&&!detailOpen){pinnedFlow=null;hoveredFlow=null;if(helpOpen)closeHelp();}}} />
 <div class="journey" bind:this={root}>
- <div class="narrative">{#each titles as title,i}{#if i===4}{#each beadTitles as beadTitle,j}<article data-step="4" data-bead-step={j}><span class="step-number">05 · {j+1} / 3</span><h2>{beadTitle}</h2><p>{beadCopy[j]}</p></article>{/each}{:else}<article data-step={i}><span class="step-number">0{i+1}</span><h2>{title}</h2>{#if i===0}<p>Q1 is the bottom quarter of this cohort; Q4 is the top. Movement tracks relative rank, not learning gained between exams.</p><a href="#evidence" onclick={(e)=>{e.preventDefault();go(1);}}>Follow the students ↓</a>{/if}{#if i===3}<p>Comparisons at a common entrance score describe an association. They do not establish what caused the remaining gap.</p>{/if}{#if i===6}<button class="primary" onclick={()=>onexplore()}>Explore all students →</button>{/if}</article>{/if}{/each}</div>
+ <div class="narrative">{#each titles as title,i}{#if i===4}<article data-step="4"><span class="step-number">05</span><h2>{title} <InfoTip label="About this comparison">{beadCopy[beadStep]}</InfoTip></h2></article>{:else}<article data-step={i}><span class="step-number">0{i+1}</span><h2>{title}{#if i===0||i===3} <InfoTip label="Caveat">{i===0?'Quartiles rank students within this cohort. Movement tracks relative rank, not learning gained between exams.':'Comparing at a common entrance score describes an association. It does not establish what caused the remaining gap.'}</InfoTip>{/if}</h2>{#if i===0}<p class="quartile-key">Q1 = bottom quarter · Q4 = top</p>{/if}{#if i===6}<button class="primary" onclick={()=>onexplore()}>Explore all students →</button>{/if}</article>{/if}{/each}</div>
  <div class="graphic-column"><div class="graphic" id="evidence">
- <header><span>{labels[stage]}</span><button class="help-button" onclick={explain} aria-label="How to read this chart" aria-expanded={helpOpen} aria-controls="chart-help">ⓘ How to read this</button></header>
- <nav aria-label="Story chapters">{#each labels as label,i}<button aria-label={label} aria-current={stage===i?'step':undefined} class:active={stage===i} onclick={()=>go(i)}>{i+1}</button>{/each}<span>{stage+1} / 7</span></nav>
- <div class="scope-note" aria-live="polite">{#if stage===0}<span>Showing: {pathRows.length.toLocaleString()} students · filters apply to this chapter only</span>{:else if stage<5}<span>Showing: full cohort · {students.length.toLocaleString()} students · chapter 1 filters do not apply</span>{:else if stage===5}<span>Showing: {sector==='By type'?'full cohort, split by high-school type':sector==='All'?'full cohort':sector.toLowerCase()+' high schools'} · {rows.length.toLocaleString()} students</span>{:else}<span>Showing: the university and program selected below</span>{/if}</div>
- {#if activeFlow&&stage<4}<div class="selection-note" aria-live="polite"><span>{hoveredFlow&&stage===0?'Preview':'Highlighted'}: <strong>{selectionName(activeFlow)}</strong> · {highlightedCount.toLocaleString()} students{stage>0?' · averages still use the full cohort':''}</span>{#if pinnedFlow}<button onclick={()=>{pinnedFlow=null;hoveredFlow=null;}} aria-label="Clear selected student flow">Clear ×</button>{/if}</div>{/if}
-  {#if stage>0&&stage<4}<div class="chart-legend" aria-label="Chart legend"><span title="Each dot represents about 10 students. Click for one example."><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="var(--chart-accent)"/></svg>1 dot ≈ 10 students</span>{#if stage>0}<span title="Average for everyone in this stratum"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.5"/></svg>Average</span>{/if}<button class="sample-count" onclick={explain} title="About these dot groups">{sample.length.toLocaleString()} dots ⓘ</button></div>{/if}
+ <header><span>{labels[stage]}</span><button class="help-button" onclick={explain} aria-label="How to read this chart" aria-expanded={helpOpen} aria-controls="chart-help">ⓘ How to read</button></header>
+ <nav aria-label="Story chapters">{#each labels as label,i}<button aria-label={label} aria-current={stage===i?'step':undefined} class:active={stage===i} onclick={()=>go(i)}>{i+1}</button>{/each}</nav>
+ {#if stage>0&&stage<6}<div class="scope-note" aria-live="polite"><span>{stage<5||sector==='By type'||sector==='All'?'Full cohort':sector+' high schools'} · {(stage<5?students:rows).length.toLocaleString()} students</span>{#if stage<5}<InfoTip label="About this cohort">Chapter 1 filters do not apply here.</InfoTip>{/if}</div>{/if}
+ {#if activeFlow&&stage<4}<div class="selection-note" aria-live="polite"><span title={stage>0?'Averages still use the full cohort':undefined}><strong>{selectionName(activeFlow)}</strong> · {highlightedCount.toLocaleString()} students</span>{#if pinnedFlow}<button onclick={()=>{pinnedFlow=null;hoveredFlow=null;}} aria-label="Clear selected student flow">Clear ×</button>{/if}</div>{/if}
+  {#if stage>0&&stage<4}<div class="chart-legend" aria-label="Chart legend"><span title="Each dot represents about 10 students. Click for one example."><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="var(--chart-accent)"/></svg>1 dot ≈ 10 students</span>{#if stage>0}<span title="Average for everyone in this stratum"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.5"/></svg>Average</span>{/if}</div>{/if}
  <div class="chart-content">
  {#if stage===0}<div class="path-controls"><FilterBar bind:filters={pathFilters} groups={filterGroups} onreset={resetPaths}/><span class="path-count" aria-live="polite">{pathRows.length.toLocaleString()} students</span></div>
  <div class="path-summary" aria-label="Quartile movement">{#each movement as m}<button class:muted={activeFlow?.kind==='dir'&&activeFlow.dir!==m.dir} aria-pressed={pinnedFlow?.kind==='dir'&&pinnedFlow.dir===m.dir} title="{m.n.toLocaleString()} students" onclick={()=>selectSelection({kind:'dir',dir:m.dir})} onmouseenter={()=>hoveredFlow={kind:'dir',dir:m.dir}} onmouseleave={()=>hoveredFlow=null}><i style:color={m.dir==='same'?'var(--text-2)':`var(--${m.dir})`}>{m.dir==='up'?'▲':m.dir==='down'?'▼':'='}</i> <strong>{(m.share*100).toFixed(0)}%</strong> {m.dir}</button>{/each}</div>{/if}
- <details class="reading-guide" bind:open={guideOpen}><summary>Interaction &amp; color guide</summary>
- <p class="interaction-hint">{stage===0?'Hover a cell or band to trace a path. Click to keep it highlighted; Esc clears it.':stage<4?'Click a dot for an example student, or an outlined mean for stratum details.':stage===4?'Scroll through the three comparisons, or use the step buttons. Select a stratum to follow it across rows.':stage===5?'Switch Actual / Adjusted to compare starting-score differences. Click a mean for details.':'Choose a university and program. Click a student for details, then continue with this selection in Explore.'}</p>
- {#if stage===0}<div class="movement-key" aria-label="Quartile movement color legend"><span>Rank change:</span>{#each [-3,-2,-1,0,1,2,3] as change}<span><i style:background={movementColor(4,4+change)}></i>{change>0?'+':''}{change}</span>{/each}</div><p class="encoding-note">Color = direction; deeper shade = more quartiles crossed. Cell numbers = % within each entrance row; band width = students.</p>{/if}
- </details>
+ {#if stage===0}<div class="movement-key" aria-label="Quartile movement color legend"><span>Quartiles moved</span>{#each [-3,-2,-1,0,1,2,3] as change}<span><i style:background={movementColor(4,4+change)}></i>{change>0?'+':''}{change}</span>{/each}<InfoTip label="How to read the colors" align="right">Cell numbers = % of each entrance row. Band width = students. Hover to trace a path, click to keep it, Esc to clear.</InfoTip></div>{/if}
  <div class="linked-charts" class:single={stage!==0}>
  {#if stage===0}<div class="path-matrix"><TransitionHeatmap {...matrix} active={activeFlow} pinned={pinnedFlow} onhover={selection=>hoveredFlow=selection} onselect={selectSelection}/></div>{/if}
  <!-- Keep these marks mounted: the same groups move between every scene. -->
@@ -152,9 +143,9 @@
  </svg>
  </div>
  {#if stage===0&&!pathRows.length}<p class="path-empty">No matches. Try another filter or reset.</p>{/if}
- {#if stage===4}<div class="bead-strings"><StrataStrings {students} bind:step={beadStep} onstepchange={value=>go(4,value)}/></div>
+ {#if stage===4}<div class="bead-strings"><StrataStrings {students} bind:step={beadStep} autoplay/></div>
  {:else if stage===5}
- <label class="school-select">Select school type<select bind:value={sector} aria-label="Select school type"><option value="All">All schools</option><option value="Private">Private school only</option><option value="Public">Public school only</option><option value="By type">By school type</option></select></label>
+ <label class="school-select">School type<select bind:value={sector} aria-label="Select school type"><option value="All">All schools</option><option value="Private">Private school only</option><option value="Public">Public school only</option><option value="By type">By school type</option></select></label>
  <div class="comparison" role="group" aria-label="Exit-score comparison"><button class:active={!adjusted} aria-pressed={!adjusted} onclick={()=>adjusted=false} title="Observed university exit-score averages">Actual</button><button class:active={adjusted} aria-pressed={adjusted} onclick={()=>adjusted=true} title="Average university exit scores adjusted to a common entrance score">Adjusted</button></div>
  {#if sector==='By type'}<div class="school-legend"><span><i class="public"></i>Public</span><span><i class="private"></i>Private</span><button class="sample-info" title="Small groups (under 50 students) are hidden." aria-label="Small groups: fewer than 50 students are hidden">ⓘ</button></div>{/if}
 
@@ -176,9 +167,9 @@
 </div>
 {#if helpOpen}<aside class="help-panel" id="chart-help" aria-labelledby="chart-help-title"><div class="help-head"><h2 id="chart-help-title">{labels[stage]}</h2><button onclick={closeHelp} aria-label="Close chart help">Close ×</button></div><div class="help-body">{#if stage>0&&stage<4}<ul><li><strong>1 dot ≈ 10 students.</strong> {students.length.toLocaleString()} students are included.</li><li>A dot sits at its group’s average score. Click it to meet one example student.</li><li>Group sizes vary. Click a dot for its exact count.</li></ul>{/if}<ul>{#each methods[stage] as tip}<li>{tip}</li>{/each}</ul><details><summary>About the data</summary><ul><li>12,411 engineering students in Colombia.</li><li>14 students have no recorded stratum; they appear as “Unknown” and are left out of stratum averages.</li><li>These comparisons show patterns, not what caused them.</li></ul></details></div></aside>{/if}
 <style>
-.reading-guide{margin:0 0 10px}.reading-guide summary{font-size:.7rem;color:var(--accent);cursor:pointer;margin-bottom:8px}.reading-guide .interaction-hint{margin-top:0}.reading-guide:not([open]) summary{margin-bottom:0}
+.quartile-key{font-size:.85rem!important;margin:0}
 
-.scope-note,.selection-note{font-size:.71rem;line-height:1.5;color:var(--text-2);margin:0 0 8px}.selection-note{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-left:3px solid var(--accent);background:var(--surface-2)}.selection-note button{font-size:.7rem;white-space:nowrap;padding:3px 6px}.interaction-hint,.encoding-note{font-size:.72rem;line-height:1.5;color:var(--text-2);margin:0 0 10px}.movement-key{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:.69rem;color:var(--text-2);margin:0 0 6px}.movement-key span{display:inline-flex;align-items:center;gap:4px}.movement-key i{width:13px;height:13px;border-radius:2px}.movement-key span:first-child{margin-right:4px}
+.scope-note,.selection-note{font-size:.71rem;line-height:1.5;color:var(--text-2);margin:0 0 8px}.scope-note{display:flex;align-items:center;gap:2px}.selection-note{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-left:3px solid var(--accent);background:var(--surface-2)}.selection-note button{font-size:.7rem;white-space:nowrap;padding:3px 6px}.interaction-hint,.encoding-note{font-size:.72rem;line-height:1.5;color:var(--text-2);margin:0 0 10px}.movement-key{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:.69rem;color:var(--text-2);margin:0 0 6px}.movement-key span{display:inline-flex;align-items:center;gap:4px}.movement-key i{width:13px;height:13px;border-radius:2px}.movement-key span:first-child{margin-right:4px}
 .path-controls{display:flex;align-items:end;gap:12px;margin:0 0 10px;flex-wrap:wrap}.path-controls :global(.bar){gap:8px 12px}.path-controls :global(label){font-size:.7rem;max-width:145px}.path-controls :global(select),.path-controls :global(button){font-size:.72rem;max-width:145px;padding:4px 7px;min-height:30px}.path-count{margin-left:auto;font-size:.7rem;color:var(--text-2);white-space:nowrap;padding-bottom:7px}.path-summary{display:flex;gap:18px;margin-bottom:10px}.path-summary button{border:0;padding:0;background:transparent;color:var(--text-2);font-size:.74rem}.path-summary button[aria-pressed='true']{text-decoration:underline;text-underline-offset:4px}.path-summary strong{font-size:1.05rem;color:var(--text)}.path-summary i{font-style:normal}.path-summary .muted{opacity:.3}.linked-charts{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;align-items:center}.linked-charts.single{display:block}.linked-charts>svg{min-width:0}.path-matrix{min-width:0}.path-scene text{font-size:20px}.path-matrix :global(svg){max-height:none}.path-empty{font-size:.8rem;color:var(--text-2)}
 @media(max-width:800px){.path-controls{margin-bottom:5px}.path-controls :global(.bar){gap:5px 8px}.path-controls :global(label){font-size:.62rem;max-width:95px}.path-controls :global(select){max-width:95px;min-height:26px;font-size:.65rem}.path-summary{gap:12px;margin-bottom:5px}.path-summary strong{font-size:.85rem}.path-summary button{font-size:.65rem}.path-count{font-size:.6rem;padding:0}.linked-charts{gap:3px}.path-matrix :global(svg){max-height:30vh}}
 

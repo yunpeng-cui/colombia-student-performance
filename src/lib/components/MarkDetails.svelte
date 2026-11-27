@@ -13,7 +13,7 @@
  <header><h2 id="mark-details-title">{student?`Student S${String(student.id+1).padStart(5,'0')}`:detail.title}</h2><button aria-label="Close point details" onclick={onclose}>Close ×</button></header>
  <div class="body">
  {#if student}
- {#if student.groupSize}<ul class="example-note"><li><strong>One example from {student.groupSize} students.</strong></li><li>These details belong to this student only.</li></ul>{/if}
+ {#if student.groupSize}<p class="example-note" title="These details belong to this student only."><strong>1 example of {student.groupSize} students</strong></p>{/if}
  <p class="university">{record?.UNIVERSITY??universityName(universities,student.uni)}</p><p>{record?.ACADEMIC_PROGRAM??student.program}</p>
  <dl><div><dt>Entrance score</dt><dd>{(student.s11/5).toFixed(1)} /100 · Q{student.q11}</dd></div><div><dt>Graduation score</dt><dd>{student.pro} /300 · Q{student.qpro}</dd></div><div><dt>Housing stratum</dt><dd>{student.stratum??'Unknown'}</dd></div><div><dt>High school type</dt><dd>{student.school}</dd></div><div><dt>Gender</dt><dd>{student.gender==='F'?'Female':student.gender==='M'?'Male':student.gender}</dd></div></dl>
  {#if record}<details><summary>More details</summary><dl>{#each Object.entries(record) as [key,value]}<div><dt>{label(key)}</dt><dd>{value||'—'}</dd></div>{/each}</dl></details>

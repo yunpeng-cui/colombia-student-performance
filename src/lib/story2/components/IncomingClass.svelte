@@ -65,7 +65,7 @@
 	</div>
 	<div class="legend">
 		<span><i style:background="var(--chart-accent)"></i>Q{quartile}</span><span
-			><i style:background="var(--chart-muted)"></i>Other entrance quartiles</span
+			><i style:background="var(--chart-muted)"></i>Other</span
 		><span title="Each dot here is one student">{rows.length.toLocaleString()} students</span>
 	</div>
 	<div class="plot">
@@ -113,7 +113,7 @@
  <p>{integer(cohort.length)} / {integer(rows.length)} in Q{quartile}{rows.length?' · '+percent(cohort.length/rows.length):''}</p>
  {#if cohort.length}<p title="Where these students finish compared with their starting quarter">{percent(d3.mean(cohort,d=>+(d.qpro===+quartile)))} stay · {percent(d3.mean(cohort,d=>+(+quartile===4?d.qpro<+quartile:d.qpro>+quartile)))} move {+quartile===4?'down':'up'}</p>{:else}<p>No matching Q{quartile} entrants.</p>{/if}
 	</div>
- {#if onexplore}<div class="explore-selection"><button class="primary" onclick={()=>onexplore({university:+university,programGroup:program==='All programs'?'all':program})}>Explore this university →</button><p>Carries this university and program into the map and records. The quartile highlight does not filter students.</p></div>{/if}
+ {#if onexplore}<div class="explore-selection"><button class="primary" title="Opens the map and records with this university and program. The quartile highlight is not carried over." onclick={()=>onexplore({university:+university,programGroup:program==='All programs'?'all':program})}>Explore this university →</button></div>{/if}
 </figure>
 {#if active}<InsightTooltip {position}
 		><strong>Student S{String(active.id + 1).padStart(5, '0')}</strong><span>{active.program}</span

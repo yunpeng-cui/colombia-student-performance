@@ -24,7 +24,7 @@
 </script>
 
 <svelte:head>
- <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('saber-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}})();</script>
+ <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('saber-theme')||'light';}catch{}})();</script>
 	<link rel="icon" href={favicon} />
 	<title>From SABER 11 to SABER PRO</title>
 </svelte:head>

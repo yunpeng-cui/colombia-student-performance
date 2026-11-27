@@ -145,7 +145,6 @@
 		<div>
 			<button class="back-story" onclick={onreturn}>← Return to the story</button>
 			<h1>Explore the students.</h1>
-			<p>Filters update the map and records together. Story chapter 1 filters are separate.</p>
 		</div>
 	</header>
 	<div class="explore-toolbar">
@@ -256,7 +255,7 @@
 							></label
 						>
 						<fieldset>
-							<legend>Cohort quartile (Q1 bottom quarter, Q4 top)</legend>
+							<legend title="Q1 = bottom quarter of this cohort, Q4 = top">Cohort quartile</legend>
 							<div class="filter-pair">
 								<label
 									>Entrance<select bind:value={filters.entryQ} onchange={changed}
@@ -350,14 +349,13 @@
 					<SourceRecordTable records={filtered} sourceColumns={places.sourceWorkbookColumns} />
 				</div>{/if}
 		</div>
-<details class="explore-footnote"><summary>ⓘ Quick help</summary><ul><li>Filters update the map and records together.</li><li>Quartiles put both exams on one scale: Q1 is the bottom quarter of this cohort, Q4 the top.</li><li>The map shows university cities, not students’ homes.</li><li>Open a record for scores, school and background details.</li></ul></details>
 	{/if}
 </div>
 
 <style>
 	.back-story{border:0;padding:0;background:transparent;color:var(--accent);font-size:.78rem}.active-filters{display:flex;flex-wrap:wrap;gap:7px;margin:-4px 0 16px}.filter-chip{display:inline-flex;align-items:center;gap:10px;max-width:100%;font-size:.7rem;background:var(--surface-2);padding:6px 10px;border-radius:20px}.filter-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48ch}.filter-chip b{font-size:.9rem;font-weight:400}
 	.explore-header {
-		padding: 42px 0 25px;
+		padding: 42px 0 8px;
 	}
 	.explore-header h1 {
 		font-family: Georgia, serif;
