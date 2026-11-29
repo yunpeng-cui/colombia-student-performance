@@ -6,29 +6,57 @@ university exit exam (SABER PRO). The story asks how much of the graduation-scor
 between housing strata was already present at university entrance. Comparisons are
 descriptive associations, not causal estimates.
 
-## Stack
+## Links
 
-* **SvelteKit 3 / Svelte 5 / Vite 8 / D3 v7** for the site (same stack as the course labs)
-* **uv + pandas** for data prep
-* **Vercel** for hosting (`@sveltejs/adapter-vercel`, every page prerendered)
+* **Website:** TODO (add the public URL)
+* **Video:** TODO (add the screencast URL)
+* **Process book:** TODO (add the link or file name)
 
-## Setup
+## Run it
 
-Use Node 22 (`nvm use` reads `.nvmrc`). Node 16 is too old for this stack.
+You need **Node 22** and npm (`.nvmrc` pins the version; Node 16 is too old for this stack).
+Python is not needed to run the site.
 
 ```sh
-nvm use
-npm install          # web dependencies
-uv sync              # optional: Python dependencies for regenerating data
+nvm use              # optional: switch to Node 22
+npm install          # install the web dependencies
+npm run dev          # then open http://localhost:5173
 ```
+
+Other commands:
+
+```sh
+npm run build        # production build
+npm run preview      # serve the build locally
+npm test             # 18 data and analysis checks: OLS, grouped dots, quartile paths, map joins
+```
+
+## Libraries
+
+| Library | Version | Used for |
+|---|---|---|
+| [SvelteKit](https://svelte.dev/docs/kit) | 3.0 | routing, prerendered static pages |
+| [Svelte](https://svelte.dev) | 5.57 | components; renders most SVG marks |
+| [Vite](https://vite.dev) | 8.3 | dev server and build |
+| [D3](https://d3js.org) | 7.9 | data loading, scales, geometry, map zoom |
+| `@sveltejs/adapter-vercel` | 7.0 | hosting on Vercel |
+| pandas, openpyxl (via [uv](https://docs.astral.sh/uv/)) | 2.2+, 3.1+ | optional: rebuild the data files from the raw workbook |
+
+This is the same stack as the course labs. No chart or UI library is used beyond D3: the
+charts in `src/` are written for this project. Tests use Node's own test runner.
 
 ## Data
 
-The committed static exports are sufficient to run the site; Python and the raw workbook
-are only needed to regenerate them. The raw file is **not committed**. Put it at `data/data_academic_performance.xlsx`
-(source: [Mendeley Data](https://data.mendeley.com/datasets/83tcx8psxv/1)), then run:
+**[DATA.md](DATA.md) describes every field** of the raw file and of the files the site loads.
+
+* The site runs from the committed files in `static/data/`. Nothing has to be rebuilt.
+* The raw workbook is `data/data_academic_performance.xlsx`
+  (source: [Mendeley Data](https://data.mendeley.com/datasets/83tcx8psxv/1), CC BY 4.0).
+  It is included in the submission ZIP but git ignored, so after a fresh clone download it to that path.
+* Python is only needed to regenerate the exports. With [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
+uv sync              # Python dependencies (pandas, openpyxl)
 npm run data         # = uv run scripts/prepare_data.py
 ```
 
@@ -45,17 +73,8 @@ This writes `static/data/students.csv` (committed, about 930 KB), which the site
 | `mat11` `cr11` `cc11` `bio11` `eng11` | SABER 11 subjects (0 to 100) |
 | `qr` `cr` `cc` `eng` `wc` `fep` | SABER PRO modules (national percentiles; `fep` on 0 to 300) |
 
-Archived design drafts can be regenerated with: `uv run --with matplotlib scripts/draft_figures.py`
-writes `static/drafts/*.png`.
-
-## Develop
-
-```sh
-npm run dev          # http://localhost:5173
-npm run build        # production build
-npm run preview      # serve the build
-npm test             # data/analysis checks: OLS, grouped dots, quartile paths, map joins
-```
+Archived design drafts (`static/drafts/*.png`) can be regenerated with
+`uv run --with matplotlib scripts/draft_figures.py`.
 
 ## Pages
 
@@ -77,7 +96,7 @@ use its seven numbered chapter buttons:
 2. **Exit scores:** graduation-score distributions and housing-stratum means.
 3. **Entrance scores:** the same grouped marks move to the entrance-score axis.
 4. **Similar entrants:** entrance-adjusted exit scores and the observed versus adjusted
-   stratum 6–1 gap (29.2 → 1.6 points for the full cohort).
+   stratum 6 vs 1 gap (29.2 to 1.6 points for the full cohort).
 5. **Bead strings:** three scroll steps, with matching manual controls and narrative, compare entry, exit and exit scores split by
    entrance quartile. Hover or pin a stratum to link its beads across rows.
 6. **School sectors:** observed versus adjusted exit means by stratum, with public/private
@@ -94,7 +113,7 @@ Interpretation and interaction details:
   Later stratum scenes use the full cohort. Visible scope labels distinguish filters from highlighted paths, whose labels and matching student counts persist across the score chapters. Hover previews a path; click pins it; Escape
   or the clear control removes the selection. A pinned path also highlights matching
   grouped dots in the later score scenes without changing their full-cohort averages.
-* Chapters 2–4 use 1,241 aggregate dots covering all 12,411 students. Each dot represents
+* Chapters 2 to 4 use 1,241 aggregate dots covering all 12,411 students. Each dot represents
   a small group with the same quartile path and stratum and sits at its average scores.
   Clicking opens one real example student's details. In the incoming-class view, each
   dot represents one student.
@@ -107,7 +126,7 @@ Interpretation and interaction details:
   comparable as a score difference.
 * Fourteen unknown-stratum records remain in cohort totals but are excluded from stratum
   averages and models. Beads with fewer than 50 students are hollow and excluded from
-  the displayed max–min gap; school-sector means with fewer than 50 students are hidden.
+  the displayed max to min gap; school-sector means with fewer than 50 students are hidden.
 * “How to read this” offers chapter-specific guidance. Clickable student and group marks
   open `MarkDetails.svelte`; student details can load the original source row.
 * The story and Explore share **Color-accessible mode** and **Less motion** settings, with preferences
@@ -131,7 +150,7 @@ categories. Explore filters are separate from chapter 1's story filters. Active 
   change. Circle size indicates matching students; labels inside circles count universities.
   City means weight each student equally. Color anchors stay fixed across filters; circle
   sizes use a fixed full-cohort area scale, illustrated with numeric size examples. Tiny groups have a minimum visible marker size. Cities below 30 students have dashed outlines; small city and university groups are flagged. City and university lists can sort by student count or either exam mean.
-* Map controls support drag to pan, zoom buttons, Ctrl/Command + wheel zoom, city-list
+* Map controls support drag to pan, zoom buttons, scroll wheel zoom over the map, city-list
   selection and keyboard activation of markers.
 * Records includes all **12,411 rows and 45 original Excel fields**, plus an added source-row
   number. Column groups, sortable headings, pagination, full-record dialogs and filtered
@@ -186,6 +205,3 @@ To regenerate the map join and source record export from the workbook and downlo
 uv run scripts/prepare_exploration.py --raw /path/to/data_academic_performance.xlsx --cities /path/to/cities15000.zip --countries /path/to/ne_50m_admin_0_countries.geojson
 ```
 
-## Folders not in git
-
-`data/` (raw dataset) and `process_book/` (milestone PDFs) stay local.
